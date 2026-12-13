@@ -88,6 +88,11 @@ button{cursor:pointer}
 .sn .pt{border-radius:8px;cursor:default;font-size:11px;padding:4px}
 .sn b{display:block}
 .sn p{color:var(--mu);font-size:14px;margin-top:3px}
+.sn.hl{background:rgba(245,179,1,.12);border-radius:10px;padding-left:8px;padding-right:8px}
+.sa{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.sa button{border:1.5px solid var(--am);background:transparent;color:var(--am);border-radius:9px;padding:6px 12px;font-weight:700;font-size:13px}
+.sa button.on{background:var(--am);color:var(--amtx)}
+.sn .tv{margin-top:8px}
 .pf{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .pf button{flex:1;border-radius:12px;padding:13px;font-weight:800;border:1.5px solid var(--am);background:transparent;color:var(--am)}
 .pf button.on,.pf button.pri{background:var(--am);color:var(--amtx)}
@@ -186,14 +191,14 @@ var L={
 en:{all:'All',movies:'English',series:'Series',swa:'Swahili',kids:'Kids',ph:'Search Title Or Cast',genre:'Genre',sort:'Sort',
  s_new:'Newest',s_score:'Highest Score',s_az:'A to Z',add:'+ Add',added:'✓ Added',req:'+ Request',share:'➤ Share',trailer:'▶ Watch trailer',
  view:'View Request',wa:'Request on WhatsApp',more:'Load more',show:'Show results',clear:'Clear',none:'Nothing Found. Try Another Search Or Filter.',
- err:'Could Not Load The Catalogue.',retry:'Try Again',score:'TMDB Score',cast:'Main Cast',story:'Story',seasons:'Seasons',season:'Season',eps:'Episodes',
+ err:'Could Not Load The Catalogue.',retry:'Try Again',score:'TMDB Score',cast:'Main Cast',story:'Story',seasons:'Seasons',season:'Season',allseas:'All Seasons',eps:'Episodes',
  ep1:'Episode',remove:'Remove',emptyreq:'Your Request Is Empty. Tap “+ Add” On Any Title.',copied:'Link Copied',titles:'Titles',title1:'Title',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Your Request',close:'Close',tmdb:'Scores and film data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
  hi:'Hello FlashBack Movies, I would like to request these ',thx:' Thank you.',wmov:'movies',wser:'series',wmix:'titles',wser1:'(Series)'},
 sw:{all:'Zote',movies:'Kingereza',series:'Series',swa:'Kiswahili',kids:'Kids',ph:'Tafuta Jina Au Waigizaji',genre:'Genre',sort:'Panga',
  s_new:'Mpya Zaidi',s_score:'Alama Kubwa',s_az:'A hadi Z',add:'+ Ongeza',added:'✓ Imeongezwa',req:'+ Omba',share:'➤ Shiriki',trailer:'▶ Tazama trailer',
  view:'Angalia Ombi',wa:'Omba kwa WhatsApp',more:'Onyesha zaidi',show:'Onyesha matokeo',clear:'Futa',none:'Hakuna Kilichopatikana. Jaribu Utafutaji Mwingine.',
- err:'Imeshindwa Kupakia Orodha.',retry:'Jaribu Tena',score:'Alama Ya TMDB',cast:'Waigizaji Wakuu',story:'Hadithi',seasons:'Seasons',season:'Season',eps:'Episodes',
+ err:'Imeshindwa Kupakia Orodha.',retry:'Jaribu Tena',score:'Alama Ya TMDB',cast:'Waigizaji Wakuu',story:'Hadithi',seasons:'Seasons',season:'Season',allseas:'Seasons Zote',eps:'Episodes',
  ep1:'Episode',remove:'Ondoa',emptyreq:'Ombi Lako Ni Tupu. Gusa “+ Ongeza” Kwenye Jina Lolote.',copied:'Link Imenakiliwa',titles:'Majina',title1:'Jina',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Ombi Lako',close:'Funga',tmdb:'Alama na taarifa za filamu kutoka TMDB. Bidhaa hii inatumia TMDB API lakini haijaidhinishwa wala kuthibitishwa na TMDB.',
  hi:'Habari FlashBack Movies, ningependa kuomba ',thx:' Asante.',wmov:'filamu hizi',wser:'series hizi',wmix:'majina haya',wser1:'(Series)'}
@@ -216,6 +221,8 @@ var reqList=[];            /* [{id,type,name,year}] */
 try{var rr=JSON.parse(localStorage.getItem('fbm_req')||'[]');if(Array.isArray(rr))reqList=rr.filter(function(x){return x&&x.id&&x.name})}catch(e){}
 function saveReq(){try{localStorage.setItem('fbm_req',JSON.stringify(reqList))}catch(e){}}
 function inReq(id){for(var i=0;i<reqList.length;i++)if(reqList[i].id===id)return true;return false}
+function hasReq(id,sn){for(var i=0;i<reqList.length;i++){var e=reqList[i];if(e.id===id&&(sn?e.season===sn:!e.season))return true}return false}
+function rkey(x){return x.id+(x.season?':'+x.season:'')}
 
 /* ---------- Network ---------- */
 function rest(path,extra){
@@ -282,19 +289,55 @@ function updateReqUi(){
   $('rq').classList.toggle('show',n>0);
   $('rqt').textContent='';$('rqt').appendChild(el('b',null,reqLabel()));
   $('rqb').textContent=t('view');
-  document.querySelectorAll('[data-add]').forEach(function(b){var on=inReq(+b.getAttribute('data-add'));b.textContent=on?t('added'):t('add');b.classList.toggle('on',on)});
-  document.querySelectorAll('[data-rqbtn]').forEach(function(b){var on=inReq(+b.getAttribute('data-rqbtn'));b.textContent=on?t('added'):t('req');b.classList.toggle('on',on)});
+  document.querySelectorAll('[data-add]').forEach(function(b){var id=+b.getAttribute('data-add'),x=byId[id],lb=x&&x.type==='Series'?addLabel(x):null,on=x&&x.type==='Series'?!!lb:inReq(id);b.textContent=on?(lb||t('added')):t('add');b.classList.toggle('on',on)});
+  document.querySelectorAll('[data-rqbtn]').forEach(function(b){var id=+b.getAttribute('data-rqbtn'),x=byId[id],lb=x&&x.type==='Series'?addLabel(x):null,on=x&&x.type==='Series'?!!lb:inReq(id);b.textContent=on?(lb||t('added')):t('req');b.classList.toggle('on',on)});
+  document.querySelectorAll('[data-sbtn]').forEach(function(b){var p=b.getAttribute('data-sbtn').split(':'),id=+p[0],sn=+p[1],on=hasReq(id,sn)||hasReq(id,0);b.textContent=on?t('added'):t('req');b.classList.toggle('on',on)});
 }
 function toggleReq(x){
-  var i=-1;for(var k=0;k<reqList.length;k++)if(reqList[k].id===x.id)i=k;
-  if(i>-1)reqList.splice(i,1);else{reqList.push({id:x.id,type:x.type,name:x.name,year:x.year,poster_file:x.poster_file});logStat('add',x.id)}
+  var i=-1;for(var k=0;k<reqList.length;k++)if(rkey(reqList[k])===rkey(x))i=k;
+  if(i>-1)reqList.splice(i,1);else{reqList.push({id:x.id,type:x.type,name:x.name,year:x.year,poster_file:x.poster_file,season:x.season});logStat('add',x.id)}
   saveReq();updateReqUi();
   if(curPanel==='req')openRequest();
+}
+/* seasons: every season is its own line in the request */
+var LIGHT={};
+function loadLight(id){
+  if(LIGHT[id])return Promise.resolve(LIGHT[id]);
+  return rest('seasons?select=season_number,episodes,poster_file&title_id=eq.'+id+'&order=season_number.asc').then(json).then(function(r){LIGHT[id]=r;return r});
+}
+function prefetchSeasons(){
+  Promise.all([0,1000,2000].map(function(o){return rest('seasons?select=title_id,season_number,episodes,poster_file&order=title_id.asc,season_number.asc&limit=1000&offset='+o).then(json)})).then(function(pg){
+    var g={};pg.forEach(function(rows){rows.forEach(function(r){(g[r.title_id]=g[r.title_id]||[]).push(r)})});
+    for(var id in g)LIGHT[id]=g[id];updateReqUi();
+  }).catch(function(){});
+}
+function addLabel(x){
+  var n=0,whole=false;reqList.forEach(function(e){if(e.id===x.id){if(e.season)n++;else whole=true}});
+  if(!n&&!whole)return null;
+  var tot=LIGHT[x.id]?LIGHT[x.id].length:0;
+  if(whole||(tot&&n>=tot))return t('added');
+  return lang==='sw'?'✓ Seasons '+n:'✓ '+n+(n===1?' Season':' Seasons');
+}
+function sEntry(x,r){return {id:x.id,type:'Series',name:x.name,year:x.year,poster_file:r.poster_file||x.poster_file,season:r.season_number}}
+function afterReq(){saveReq();updateReqUi();if(curPanel==='req')openRequest()}
+function toggleSeries(x){
+  if(inReq(x.id)){reqList=reqList.filter(function(e){return e.id!==x.id});afterReq();return}
+  loadLight(x.id).then(function(rows){
+    if(!rows.length){reqList.push({id:x.id,type:'Series',name:x.name,year:x.year,poster_file:x.poster_file})}
+    else rows.forEach(function(r){reqList.push(sEntry(x,r))});
+    logStat('add',x.id);afterReq();
+  }).catch(function(){toast(t('err'))});
+}
+function toggleSeason(x,r,rows){
+  if(hasReq(x.id,0)){reqList=reqList.filter(function(e){return !(e.id===x.id&&!e.season)});rows.forEach(function(q){reqList.push(sEntry(x,q))})}
+  var i=-1;for(var k=0;k<reqList.length;k++)if(reqList[k].id===x.id&&reqList[k].season===r.season_number)i=k;
+  if(i>-1)reqList.splice(i,1);else{reqList.push(sEntry(x,r));logStat('add',x.id)}
+  afterReq();
 }
 function waText(){
   var mov=reqList.some(function(x){return x.type==='Movie'}),ser=reqList.some(function(x){return x.type==='Series'});
   var w=ser&&mov?t('wmix'):ser?t('wser'):t('wmov');
-  var items=reqList.map(function(x,i){return (i+1)+'. '+x.name+(x.type==='Series'?' '+t('wser1'):(x.year?' ('+x.year+')':''))}).join(' ');
+  var items=reqList.map(function(x,i){return (i+1)+'. '+x.name+(x.season?' – '+t('season')+' '+x.season:'')+(x.type==='Series'?' '+t('wser1'):(x.year?' ('+x.year+')':''))}).join(' ');
   return t('hi')+w+': '+items+t('thx');
 }
 
@@ -320,7 +363,7 @@ function card(x){
   bd.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(x.id)}});
   c.appendChild(bd);
   var a=el('button','ad');a.type='button';a.setAttribute('data-add',x.id);
-  a.addEventListener('click',function(){toggleReq(x)});
+  a.addEventListener('click',function(){x.type==='Series'?toggleSeries(x):toggleReq(x)});
   c.appendChild(a);return c;
 }
 
@@ -376,15 +419,15 @@ function runtime(x){
   if(x.type==='Series')return x.runtime_minutes+' min';
   var h=Math.floor(x.runtime_minutes/60),m=x.runtime_minutes%60;return (h?h+'h ':'')+(m?m+'m':'');
 }
-function shareUrl(id){var base=SITE_URL||(location.origin+location.pathname);return base+'#t='+id}
-function doShare(x){
-  var url=shareUrl(x.id),text=x.name+(x.type==='Movie'&&x.year?' ('+x.year+')':'')+' – FlashBack Movies';
+function shareUrl(id,sn){var base=SITE_URL||(location.origin+location.pathname);return base+'#t='+id+(sn?'&s='+sn:'')}
+function doShare(x,sn){
+  var url=shareUrl(x.id,sn),text=x.name+(x.type==='Movie'&&x.year?' ('+x.year+')':'')+(sn?' – '+t('season')+' '+sn:'')+' – FlashBack Movies';
   if(navigator.share){navigator.share({title:x.name,text:text,url:url}).catch(function(){});return}
   var done=function(){toast(t('copied'))};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text+' '+url).then(done,function(){prompt('',url)});
   else prompt('',url);
 }
-function openDetail(id){
+function openDetail(id,season){
   var x=byId[id];if(!x)return;curPanel='detail';
   var pc=shell();
   var dh=el('div','dh');
@@ -402,7 +445,7 @@ function openDetail(id){
   var tvBox=el('div');pc.appendChild(tvBox);
   var more=el('div');pc.appendChild(more);
   var pf=el('div','pf');
-  var rb=el('button');rb.type='button';rb.setAttribute('data-rqbtn',x.id);rb.addEventListener('click',function(){toggleReq(x)});
+  var rb=el('button');rb.type='button';rb.setAttribute('data-rqbtn',x.id);rb.addEventListener('click',function(){x.type==='Series'?toggleSeries(x):toggleReq(x)});
   var sb=el('button','',t('share'));sb.type='button';sb.addEventListener('click',function(){doShare(x)});
   pf.appendChild(rb);pf.appendChild(sb);$('pn').appendChild(pf);
   updateReqUi();openPanel();
@@ -424,14 +467,25 @@ function openDetail(id){
     if(x.main_cast&&x.main_cast.trim()){var cs=el('div','sec');cs.appendChild(el('h3',null,t('cast')));cs.appendChild(el('p',null,x.main_cast.trim()));more.appendChild(cs)}
   }
   if(x.type==='Series'){
-    rest('seasons?select=season_number,season_description,episodes,poster_file&title_id=eq.'+x.id+'&order=season_number.asc').then(json).then(function(rows){
-      if(!rows.length)return;var s=el('div','sec');s.appendChild(el('h3',null,t('seasons')+' ('+rows.length+')'));
+    rest('seasons?select=season_number,season_description,episodes,poster_file,trailer_link&title_id=eq.'+x.id+'&order=season_number.asc').then(json).then(function(rows){
+      if(!rows.length)return;var target=null;var s=el('div','sec');s.appendChild(el('h3',null,t('seasons')+' ('+rows.length+')'));
       rows.forEach(function(r){
         var row=el('div','sn');row.appendChild(posterBox({name:t('season')+' '+r.season_number,poster_file:r.poster_file},'',true));
         var b=el('div');b.appendChild(el('b',null,t('season')+' '+r.season_number+(r.episodes?' · '+r.episodes+' '+(r.episodes===1?t('ep1'):t('eps')):'')));
         if(r.season_description&&r.season_description.trim())b.appendChild(el('p',null,r.season_description.trim()));
+        var ac=el('div','sa');
+        var qb=el('button');qb.type='button';qb.setAttribute('data-sbtn',x.id+':'+r.season_number);qb.addEventListener('click',function(){toggleSeason(x,r,rows)});ac.appendChild(qb);
+        var shb=el('button',null,t('share'));shb.type='button';shb.addEventListener('click',function(){doShare(x,r.season_number)});ac.appendChild(shb);
+        var sid=r.trailer_link?ytId(r.trailer_link):'';
+        if(sid){var tb=el('button',null,'▶ Trailer');tb.type='button';tb.addEventListener('click',function(){
+          if(b.querySelector('.tv')){b.querySelector('.tv').remove();return}
+          var tv=el('div','tv');var fr=document.createElement('iframe');fr.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(sid)+'?autoplay=1&rel=0&playsinline=1';
+          fr.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';fr.allowFullscreen=true;fr.title=x.name+' '+t('season')+' '+r.season_number;tv.appendChild(fr);b.appendChild(tv)});ac.appendChild(tb)}
+        b.appendChild(ac);
         row.appendChild(b);s.appendChild(row);
-      });more.appendChild(s);
+        if(season&&season===r.season_number){row.classList.add('hl');target=row}
+      });more.appendChild(s);updateReqUi();
+      if(target)setTimeout(function(){target.scrollIntoView({block:'center'})},150);
     }).catch(function(){});
   }
 }
@@ -443,7 +497,7 @@ function openRequest(){
     var ul=el('ul','rl');
     reqList.forEach(function(x){
       var li=el('li');li.appendChild(posterBox({name:x.name,poster_file:x.poster_file},'',true));
-      var d=el('div');d.appendChild(el('b',null,x.name));d.appendChild(el('span',null,x.type==='Series'?t('ser'):(x.year||'')));li.appendChild(d);
+      var d=el('div');d.appendChild(el('b',null,x.name));d.appendChild(el('span',null,x.season?t('season')+' '+x.season:x.type==='Series'?t('ser')+' · '+t('allseas'):(x.year||'')));li.appendChild(d);
       var rm=el('button',null,t('remove'));rm.type='button';rm.addEventListener('click',function(){toggleReq(x)});li.appendChild(rm);ul.appendChild(li);
     });pc.appendChild(ul);
     var pf=el('div','pf');var w=el('button','wa',t('wa'));w.type='button';
@@ -491,7 +545,7 @@ function setAll(rows){
 }
 function showAll(){
   $('msg').textContent='';render(true);
-  if(!opened){opened=true;var m=location.hash.match(/^#t=(\d+)/);if(m)openDetail(+m[1])}
+  if(!opened){opened=true;prefetchSeasons();var m=location.hash.match(/^#t=(\d+)(?:&s=(\d+))?/);if(m)openDetail(+m[1],m[2]?+m[2]:0)}
 }
 function fetchLive(){
   return rest('titles?select='+COLS+'&order=id.asc&limit=1000&offset=0',{Prefer:'count=exact'}).then(function(r){
