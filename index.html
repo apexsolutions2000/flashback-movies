@@ -93,6 +93,7 @@ button{cursor:pointer}
 .sa button{border:1.5px solid var(--am);background:transparent;color:var(--am);border-radius:9px;padding:6px 12px;font-weight:700;font-size:13px}
 .sa button.on{background:var(--am);color:var(--amtx)}
 .sn .tv{margin-top:8px}
+.yl{display:inline-block;margin-top:8px;color:var(--am);font-weight:700;font-size:13.5px;text-decoration:underline}
 .pf{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .pf button{flex:1;border-radius:12px;padding:13px;font-weight:800;border:1.5px solid var(--am);background:transparent;color:var(--am)}
 .pf button.on,.pf button.pri{background:var(--am);color:var(--amtx)}
@@ -191,14 +192,14 @@ var L={
 en:{all:'All',movies:'English',series:'Series',swa:'Swahili',kids:'Kids',ph:'Search Title Or Cast',genre:'Genre',sort:'Sort',
  s_new:'Newest',s_score:'Highest Score',s_az:'A to Z',add:'+ Add',added:'✓ Added',req:'+ Request',share:'➤ Share',trailer:'▶ Watch trailer',
  view:'View Request',wa:'Request on WhatsApp',more:'Load more',show:'Show results',clear:'Clear',none:'Nothing Found. Try Another Search Or Filter.',
- err:'Could Not Load The Catalogue.',retry:'Try Again',score:'TMDB Score',cast:'Main Cast',story:'Story',seasons:'Seasons',season:'Season',allseas:'All Seasons',eps:'Episodes',
+ err:'Could Not Load The Catalogue.',retry:'Try Again',score:'TMDB Score',cast:'Main Cast',story:'Story',seasons:'Seasons',season:'Season',allseas:'All Seasons',yt:'Open On YouTube',eps:'Episodes',
  ep1:'Episode',remove:'Remove',emptyreq:'Your Request Is Empty. Tap “+ Add” On Any Title.',copied:'Link Copied',titles:'Titles',title1:'Title',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Your Request',close:'Close',tmdb:'Scores and film data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
  hi:'Hello FlashBack Movies, I would like to request these ',thx:' Thank you.',wmov:'movies',wser:'series',wmix:'titles',wser1:'(Series)'},
 sw:{all:'Zote',movies:'English',series:'Series',swa:'Kiswahili',kids:'Kids',ph:'Tafuta Jina Au Waigizaji',genre:'Genre',sort:'Panga',
  s_new:'Mpya Zaidi',s_score:'Alama Kubwa',s_az:'A hadi Z',add:'+ Ongeza',added:'✓ Imeongezwa',req:'+ Omba',share:'➤ Shiriki',trailer:'▶ Tazama trailer',
  view:'Angalia Ombi',wa:'Omba kwa WhatsApp',more:'Onyesha zaidi',show:'Onyesha matokeo',clear:'Futa',none:'Hakuna Kilichopatikana. Jaribu Utafutaji Mwingine.',
- err:'Imeshindwa Kupakia Orodha.',retry:'Jaribu Tena',score:'Alama Ya TMDB',cast:'Waigizaji Wakuu',story:'Hadithi',seasons:'Seasons',season:'Season',allseas:'Seasons Zote',eps:'Episodes',
+ err:'Imeshindwa Kupakia Orodha.',retry:'Jaribu Tena',score:'Alama Ya TMDB',cast:'Waigizaji Wakuu',story:'Hadithi',seasons:'Seasons',season:'Season',allseas:'Seasons Zote',yt:'Fungua YouTube',eps:'Episodes',
  ep1:'Episode',remove:'Ondoa',emptyreq:'Ombi Lako Ni Tupu. Gusa “+ Ongeza” Kwenye Jina Lolote.',copied:'Link Imenakiliwa',titles:'Majina',title1:'Jina',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Ombi Lako',close:'Funga',tmdb:'Alama na taarifa za filamu kutoka TMDB. Bidhaa hii inatumia TMDB API lakini haijaidhinishwa wala kuthibitishwa na TMDB.',
  hi:'Habari FlashBack Movies, ningependa kuomba ',thx:' Asante.',wmov:'filamu hizi',wser:'series hizi',wmix:'majina haya',wser1:'(Series)'}
@@ -427,6 +428,15 @@ function doShare(x,sn){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text+' '+url).then(done,function(){prompt('',url)});
   else prompt('',url);
 }
+/* YouTube needs the page's origin (error 153 otherwise): only the player gets a referrer, the rest of the page sends none */
+function ytPlayer(vid,title){
+  var w=el('div','tvw');var tv=el('div','tv');var fr=document.createElement('iframe');
+  fr.referrerPolicy='strict-origin-when-cross-origin';
+  fr.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(vid)+'?autoplay=1&rel=0&playsinline=1';
+  fr.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';fr.allowFullscreen=true;fr.title=title;tv.appendChild(fr);w.appendChild(tv);
+  var a=el('a','yl',t('yt'));a.href='https://www.youtube.com/watch?v='+encodeURIComponent(vid);a.target='_blank';a.rel='noopener noreferrer';w.appendChild(a);
+  return w;
+}
 function openDetail(id,season){
   var x=byId[id];if(!x)return;curPanel='detail';
   var pc=shell();
@@ -454,9 +464,7 @@ function openDetail(id,season){
     if(d.description&&d.description.trim()){var s=el('div','sec');s.appendChild(el('h3',null,t('story')));s.appendChild(el('p',null,d.description.trim()));more.insertBefore(s,more.firstChild)}
     var id=d.trailer_link?ytId(d.trailer_link):'';
     if(id){
-      var play=function(){tvBox.textContent='';var tv=el('div','tv');var fr=document.createElement('iframe');
-        fr.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
-        fr.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';fr.allowFullscreen=true;fr.title=x.name;tv.appendChild(fr);tvBox.appendChild(tv)};
+      var play=function(){tvBox.textContent='';tvBox.appendChild(ytPlayer(id,x.name))};
       var bar=el('button','tbar',t('trailer'));bar.type='button';bar.addEventListener('click',play);slot.appendChild(bar);
       var big=el('button','big');big.type='button';big.setAttribute('aria-label',t('trailer'));big.appendChild(el('span',null,'▶'));big.addEventListener('click',play);pt.appendChild(big);
     }
@@ -477,9 +485,8 @@ function openDetail(id,season){
         var shb=el('button',null,t('share'));shb.type='button';shb.addEventListener('click',function(){doShare(x,r.season_number)});ac.appendChild(shb);
         var sid=r.trailer_link?ytId(r.trailer_link):'';
         if(sid){var tb=el('button',null,'▶ Trailer');tb.type='button';tb.addEventListener('click',function(){
-          if(b.querySelector('.tv')){b.querySelector('.tv').remove();return}
-          var tv=el('div','tv');var fr=document.createElement('iframe');fr.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(sid)+'?autoplay=1&rel=0&playsinline=1';
-          fr.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';fr.allowFullscreen=true;fr.title=x.name+' '+t('season')+' '+r.season_number;tv.appendChild(fr);b.appendChild(tv)});ac.appendChild(tb)}
+          if(b.querySelector('.tvw')){b.querySelector('.tvw').remove();return}
+          b.appendChild(ytPlayer(sid,x.name+' '+t('season')+' '+r.season_number))});ac.appendChild(tb)}
         b.appendChild(ac);
         row.appendChild(b);s.appendChild(row);
         if(season&&season===r.season_number){row.classList.add('hl');target=row}
