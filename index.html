@@ -32,10 +32,11 @@ button{cursor:pointer}
 .srch input:focus{border-color:var(--am)}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
-.seg button{flex:1 0 auto;background:none;border:0;border-radius:9px;padding:8px 12px;font-weight:600;font-size:14px;color:var(--mu);white-space:nowrap}
+.seg button{flex:1 1 0;min-width:0;text-align:center;background:none;border:0;border-radius:9px;padding:8px 2px;font-weight:600;font-size:14px;color:var(--mu);white-space:nowrap}
 .seg button.on{background:var(--am);color:var(--amtx)}
 .tb .seg{margin-top:10px}
-.cnt{color:var(--mu);font-size:13px;margin:12px 2px 8px}
+.cnt{display:none}
+@media(max-width:380px){.tb .seg button{font-size:12.5px}}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .cd{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .pt{position:relative;aspect-ratio:2/3;background:linear-gradient(160deg,var(--bg2),var(--line));display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;color:var(--mu);font-size:13px;font-weight:600;overflow:hidden;cursor:pointer;border:0;width:100%}
@@ -111,7 +112,7 @@ button{cursor:pointer}
 .chips button{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600}
 .chips button.on{background:var(--am);border-color:var(--am);color:var(--amtx)}
 .sidegrp .seg{flex-wrap:wrap;overflow:visible}
-.sidegrp .seg button{flex:1 1 40%}
+.sidegrp .seg button{flex:1 1 40%;padding:8px 12px}
 .rd{display:flex;flex-direction:column;gap:2px}
 .rd button{text-align:left;background:none;border:0;padding:7px 8px;border-radius:8px;font-weight:600;color:var(--mu)}
 .rd button.on{background:var(--bg2);color:var(--am)}
