@@ -96,7 +96,13 @@ button{cursor:pointer}
 .sec h3{font-size:13px;color:var(--am);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;display:flex;align-items:center;gap:10px;font-weight:800}
 .sec h3:after{content:"";flex:1;height:1px;background:var(--line)}
 .sec p{white-space:pre-line}
-.sn{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sn{border-top:1px solid var(--line)}
+.sn .sh{display:grid;grid-template-columns:62px 1fr 22px;gap:12px;align-items:center;padding:12px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sn .sh b{font-size:16px}
+.sn .sh i{width:10px;height:10px;border-right:2.5px solid var(--mu);border-bottom:2.5px solid var(--mu);transform:rotate(45deg);transition:transform .2s;justify-self:center;margin-top:-4px}
+.sn.open .sh i{transform:rotate(-135deg);margin-top:4px}
+.sn .sbd{display:none;padding:0 0 14px}
+.sn.open .sbd{display:block;animation:cin .22s ease-out}
 .sn .pt{border-radius:8px;cursor:default;font-size:11px;padding:4px}
 .sn b{display:block}
 .sn p{color:var(--mu);font-size:14px;margin-top:3px}
@@ -527,8 +533,11 @@ function openDetail(id,season){
     rest('seasons?select=season_number,season_description,episodes,poster_file,trailer_link&title_id=eq.'+x.id+'&order=season_number.asc').then(json).then(function(rows){
       if(!rows.length)return;var target=null;var s=el('div','sec');s.appendChild(el('h3',null,t('seasons')+' ('+rows.length+')'));
       rows.forEach(function(r){
-        var row=el('div','sn');row.appendChild(posterBox({name:t('season')+' '+r.season_number,poster_file:r.poster_file},'',true));
-        var b=el('div');b.appendChild(el('b',null,t('season')+' '+r.season_number+(r.episodes?' · '+r.episodes+' '+(r.episodes===1?t('ep1'):t('eps')):'')));
+        var row=el('div','sn'),hd=el('div','sh');hd.setAttribute('role','button');hd.tabIndex=0;hd.setAttribute('aria-expanded','false');
+        hd.appendChild(posterBox({name:t('season')+' '+r.season_number,poster_file:r.poster_file},'',true));
+        hd.appendChild(el('b',null,t('season')+' '+r.season_number+(r.episodes?' · '+r.episodes+' '+(r.episodes===1?t('ep1'):t('eps')):'')));
+        hd.appendChild(el('i'));
+        var b=el('div','sbd');
         if(r.season_description&&r.season_description.trim())b.appendChild(el('p',null,r.season_description.trim()));
         var ac=el('div','sa');
         var qb=el('button');qb.type='button';qb.setAttribute('data-sbtn',x.id+':'+r.season_number);qb.addEventListener('click',function(){toggleSeason(x,r,rows)});ac.appendChild(qb);
@@ -536,10 +545,19 @@ function openDetail(id,season){
         var sid=r.trailer_link?ytId(r.trailer_link):'';
         if(sid){var tb=el('button',null,'▶ Trailer');tb.type='button';tb.addEventListener('click',function(){
           if(b.querySelector('.tvw')){b.querySelector('.tvw').remove();return}
-          b.appendChild(ytPlayer(sid,x.name+' '+t('season')+' '+r.season_number))});ac.appendChild(tb)}
+          b.appendChild(ytPlayer(sid,x.name+' '+t('season')+' '+r.season_number,function(){var w=b.querySelector('.tvw');if(w)w.remove()}))});ac.appendChild(tb)}
         b.appendChild(ac);
-        row.appendChild(b);s.appendChild(row);
-        if(season&&season===r.season_number){row.classList.add('hl');target=row}
+        var tog=function(open){
+          var was=row.classList.contains('open'),want=open===undefined?!was:open;
+          if(want){s.querySelectorAll('.sn.open').forEach(function(o){if(o!==row)o.__close()})}
+          row.classList.toggle('open',want);hd.setAttribute('aria-expanded',want?'true':'false');
+          if(!want){var w=b.querySelector('.tvw');if(w)w.remove()}
+        };
+        row.__close=function(){tog(false)};
+        hd.addEventListener('click',function(){tog();if(row.classList.contains('open'))setTimeout(function(){var r2=hd.getBoundingClientRect(),pn=$('pn').getBoundingClientRect();if(r2.top<pn.top+60)hd.scrollIntoView({block:'start'})},60)});
+        hd.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
+        row.appendChild(hd);row.appendChild(b);s.appendChild(row);
+        if(season&&season===r.season_number){row.classList.add('hl');tog(true);target=row}
       });more.appendChild(s);updateReqUi();
       if(target)setTimeout(function(){target.scrollIntoView({block:'center'})},150);
     }).catch(function(){});
