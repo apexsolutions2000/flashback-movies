@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>FlashBack Stats</title>
+<style>body{font:15px system-ui,sans-serif;background:#0f1115;color:#eef0f5;max-width:560px;margin:0 auto;padding:20px}h1{font-size:20px}h1 b{color:#f5b301}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:8px;border-bottom:1px solid #2a2f3b;text-align:left}th{color:#98a0b2;font-weight:600}</style></head><body>
+<h1>FlashBack <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
+<script>
+var SB='https://pqzjfqyqvbtgoaqkorup.supabase.co',KEY='sb_publishable_lTJvAwVOETgnRlwsRXHoLg_4_NeOSTA';
+var code=decodeURIComponent(location.hash.slice(1));
+if(code){fetch(SB+'/rest/v1/rpc/owner_stats',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code})})
+.then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+ var o=document.getElementById('o');o.textContent='';
+ var t=document.createElement('table');t.innerHTML='<tr><th></th><th>Today</th><th>This Week</th><th>All Time</th></tr>';
+ [['Visits',d.visits_today,d.visits_week,d.visits_all],['Titles Requested',d.requests_today,d.requests_week,d.requests_all]].forEach(function(r){var tr=document.createElement('tr');r.forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});t.appendChild(tr)});
+ o.appendChild(t);var h=document.createElement('h3');h.textContent='Most Requested';o.appendChild(h);
+ var t2=document.createElement('table');(d.top_titles||[]).forEach(function(r){var tr=document.createElement('tr');[r.name,r.n].forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});t2.appendChild(tr)});o.appendChild(t2);
+}).catch(function(){document.getElementById('o').textContent='Access denied or stats not set up.'})}
+</script></body></html>
