@@ -42,6 +42,15 @@ button{cursor:pointer}
 .pt{position:relative;aspect-ratio:2/3;background:linear-gradient(160deg,var(--bg2),var(--line));display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;color:var(--mu);font-size:13px;font-weight:600;overflow:hidden;cursor:pointer;border:0;width:100%}
 .pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
 .pt img.ld{opacity:1}
+.pt:has(img:not(.ld)){background:linear-gradient(100deg,var(--bg2) 30%,var(--line) 50%,var(--bg2) 70%);background-size:300% 100%;animation:shim 1.4s linear infinite}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.cd.nw{animation:cin .32s ease-out both}
+@keyframes cin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ov.show{animation:ovin .2s ease-out}.ov.show .pn{animation:pin .26s cubic-bezier(.2,.8,.2,1)}
+.ov.out{opacity:0;transition:opacity .19s ease-in}.ov.out .pn{transform:translateY(100%);transition:transform .19s ease-in}
+@keyframes ovin{from{opacity:0}to{opacity:1}}
+@keyframes pin{from{transform:translateY(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.cd.nw,.ov.show,.ov.show .pn,.pt:has(img:not(.ld)){animation:none}.ov.out,.ov.out .pn{transition:none}}
 .pt .ph{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
 .pt .ph svg{width:30px;height:30px;opacity:.5}
 .bd{padding:9px 10px 6px;flex:1;cursor:pointer}
@@ -142,6 +151,8 @@ button{cursor:pointer}
   .rq button{background:var(--am);border:0;color:var(--amtx);border-radius:10px;padding:10px 18px;font-weight:800}
   .pn{left:auto;top:0;bottom:0;right:0;width:min(480px,92vw);max-height:none;border-radius:0;border-left:1px solid var(--line);border-top:0}
   .hb{border-radius:0}
+  .ov.show .pn{animation-name:pinx}.ov.out .pn{transform:translateX(100%)}
+  @keyframes pinx{from{transform:translateX(100%)}to{transform:none}}
   .dh{grid-template-columns:1fr;gap:12px}
   .dh .pt{max-width:240px;margin:0}
   .tbar{display:none}
@@ -394,7 +405,7 @@ function apply(){
 function render(reset){
   if(reset){apply();shown=0;$('grid').textContent=''}
   var end=Math.min(view.length,shown+PAGE),fr=document.createDocumentFragment();
-  for(var i=shown;i<end;i++)fr.appendChild(card(view[i]));
+  for(var i=shown;i<end;i++){var cc=card(view[i]);cc.classList.add('nw');cc.style.animationDelay=Math.min(i-shown,11)*18+'ms';fr.appendChild(cc)}
   $('grid').appendChild(fr);shown=end;
   $('cnt').textContent=view.length.toLocaleString('en-US')+' '+t('titles');
   $('more').hidden=shown>=view.length;$('more').textContent=t('more');
@@ -404,8 +415,13 @@ function render(reset){
 
 /* ---------- Panels ---------- */
 var curPanel='';
-function openPanel(){$('ov').classList.add('show');document.body.style.overflow='hidden'}
-function closePanel(){$('ov').classList.remove('show');document.body.style.overflow='';$('pn').textContent='';curPanel='';
+var clT=0;
+function openPanel(){clearTimeout(clT);clT=0;$('ov').classList.remove('out');$('ov').classList.add('show');document.body.style.overflow='hidden'}
+function closePanel(){
+  var ov=$('ov');if(!ov.classList.contains('show')||clT)return;
+  ov.classList.add('out');clT=setTimeout(function(){clT=0;closePanelNow();ov.classList.remove('out')},190)
+}
+function closePanelNow(){clearTimeout(clT);clT=0;$('ov').classList.remove('out');$('ov').classList.remove('show');document.body.style.overflow='';$('pn').textContent='';curPanel='';
   if(location.hash.indexOf('#t=')===0)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 /* drag the top bar down (phone) or right (tablet and computer) to close */
 function dragClose(hb,pn){
@@ -425,7 +441,7 @@ function dragClose(hb,pn){
     pn.style.transition='transform .2s ease';
     if(dd>size/3||(v>0.6&&dd>30)){
       pn.style.transform=wide?'translateX(100%)':'translateY(100%)';
-      setTimeout(function(){closePanel();pn.style.transition='';pn.style.transform=''},200);
+      setTimeout(function(){closePanelNow();pn.style.transition='';pn.style.transform=''},200);
     }else{pn.style.transform='';setTimeout(function(){pn.style.transition=''},220)}
     dd=0;
   }
