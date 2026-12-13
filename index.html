@@ -9,7 +9,8 @@
 <title>FlashBack Movies</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <style>
 :root{--bg:#0f1115;--bg2:#171a21;--card:#1a1e27;--line:#2a2f3b;--tx:#eef0f5;--mu:#98a0b2;--am:#f5b301;--amtx:#1a1300;--wa:#25D366;--watx:#06210f;--rd:#e5484d;--sh:rgba(0,0,0,.6)}
 @media(prefers-color-scheme:light){:root{--bg:#ffffff;--bg2:#f4f5f8;--card:#ffffff;--line:#dfe2ea;--tx:#14171f;--mu:#5d6577;--am:#d49a00;--amtx:#1a1300;--wa:#1da851;--watx:#ffffff;--rd:#c8323a;--sh:rgba(20,23,31,.35)}}
@@ -484,9 +485,18 @@ function setLang(l){
 
 /* ---------- Load ---------- */
 var COLS='id,type,name,year,genres,poster_file,tmdb_score_pct,swahili,kids,main_cast,runtime_minutes,age_rating';
-function load(){
-  $('msg').textContent='…';
-  rest('titles?select='+COLS+'&order=id.asc&limit=1000&offset=0',{Prefer:'count=exact'}).then(function(r){
+var opened=false;
+function sig(rows){return JSON.stringify(rows.map(function(r){return [r.id,r.name,r.year,r.poster_file,r.tmdb_score_pct,r.swahili,r.kids,r.age_rating,r.main_cast,r.runtime_minutes,r.genres]}))}
+function setAll(rows){
+  all=rows;byId={};
+  all.forEach(function(x){x._n=norm(x.name);x._s=x._n+' '+norm(x.main_cast);byId[x.id]=x});
+}
+function showAll(){
+  $('msg').textContent='';render(true);
+  if(!opened){opened=true;var m=location.hash.match(/^#t=(\d+)/);if(m)openDetail(+m[1])}
+}
+function fetchLive(){
+  return rest('titles?select='+COLS+'&order=id.asc&limit=1000&offset=0',{Prefer:'count=exact'}).then(function(r){
     if(!r.ok)throw new Error(r.status);
     var total=+((r.headers.get('Content-Range')||'').split('/')[1])||0;
     return r.json().then(function(first){
@@ -494,12 +504,21 @@ function load(){
       for(var o=1000;o<total;o+=1000)jobs.push(rest('titles?select='+COLS+'&order=id.asc&limit=1000&offset='+o).then(json));
       return Promise.all(jobs);
     });
-  }).then(function(parts){
-    all=[].concat.apply([],parts);
-    all.forEach(function(x){x._n=norm(x.name);x._s=x._n+' '+norm(x.main_cast);byId[x.id]=x});
-    $('msg').textContent='';render(true);
-    var m=location.hash.match(/^#t=(\d+)/);if(m)openDetail(+m[1]);
+  }).then(function(parts){return [].concat.apply([],parts)});
+}
+function load(){
+  $('msg').textContent='…';
+  var haveSnap=false;
+  /* 1. quick copy hosted with the site: first screen appears at once */
+  fetch('catalog.json').then(json).then(function(rows){
+    if(!all.length&&rows.length){haveSnap=true;setAll(rows);showAll()}
+  }).catch(function(){});
+  /* 2. live data from Supabase is the truth; update the screen only if it differs */
+  fetchLive().then(function(rows){
+    if(!all.length){setAll(rows);showAll();return}
+    if(sig(rows)!==sig(all)){setAll(rows);render(true)}
   }).catch(function(){
+    if(all.length)return;
     var m=$('msg');m.textContent=t('err')+' ';var b=el('button','more',t('retry'));b.type='button';b.addEventListener('click',load);m.appendChild(b);
   });
 }
