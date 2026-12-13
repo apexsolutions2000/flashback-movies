@@ -437,7 +437,6 @@ function openDetail(id,season){
   if(x.type==='Movie'||x.year){if(x.year)mt.appendChild(el('span','pl',String(x.year)))}
   var rt=runtime(x);if(rt)mt.appendChild(el('span','pl',rt));
   if(x.age_rating)mt.appendChild(el('span','pl',x.age_rating));
-  if(SHOW_SCORES&&x.tmdb_score_pct!=null)mt.appendChild(el('span','pl s',t('score')+': '+x.tmdb_score_pct+'%'));
   info.appendChild(mt);
   if(x.genres&&x.genres.length){var gm=el('div','mt');x.genres.forEach(function(g){gm.appendChild(el('span','pl g',g))});info.appendChild(gm)}
   var slot=el('div');info.appendChild(slot);
