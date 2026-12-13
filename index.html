@@ -205,6 +205,7 @@ var $=function(id){return document.getElementById(id)};
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function enc(p){return p.split('/').map(encodeURIComponent).join('/')}
 function pUrl(p){return p?SB+'/storage/v1/object/public/posters/'+enc(p):''}
+function tUrl(p){return p?'thumbs/'+enc(p):''}   /* small copies hosted with the site; the full poster is the fallback */
 function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
 function scCls(n){return n>=70?'':n>=50?' m':' l'}
 function isWide(){return window.matchMedia('(min-width:768px)').matches}
@@ -299,18 +300,18 @@ function waText(){
 }
 
 /* ---------- Cards ---------- */
-function posterBox(x,cls){
+function posterBox(x,cls,small){
   var b=el('button','pt'+(cls?' '+cls:''));b.type='button';b.tabIndex=-1;
   var ph=el('div','ph');
   ph.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>';
   ph.appendChild(el('span',null,x.name));b.appendChild(ph);
   if(x.poster_file){var im=document.createElement('img');im.alt='';im.loading='lazy';im.decoding='async';
-    im.addEventListener('load',function(){im.classList.add('ld')});im.addEventListener('error',function(){im.remove()});im.src=pUrl(x.poster_file);b.appendChild(im)}
+    im.addEventListener('load',function(){im.classList.add('ld')});var fb=false;im.addEventListener('error',function(){if(small&&!fb){fb=true;im.src=pUrl(x.poster_file)}else im.remove()});im.src=small?tUrl(x.poster_file):pUrl(x.poster_file);b.appendChild(im)}
   return b;
 }
 function card(x){
   var c=el('div','cd');
-  var p=posterBox(x);p.setAttribute('aria-hidden','true');p.addEventListener('click',function(){openDetail(x.id)});
+  var p=posterBox(x,'',true);p.setAttribute('aria-hidden','true');p.addEventListener('click',function(){openDetail(x.id)});
   if(x.type==='Movie'&&SHOW_SCORES&&x.tmdb_score_pct!=null)p.appendChild(el('div','sc'+scCls(x.tmdb_score_pct),x.tmdb_score_pct+'%'));
   c.appendChild(p);
   var bd=el('div','bd');bd.setAttribute('role','button');bd.tabIndex=0;
@@ -427,7 +428,7 @@ function openDetail(id){
     rest('seasons?select=season_number,season_description,episodes,poster_file&title_id=eq.'+x.id+'&order=season_number.asc').then(json).then(function(rows){
       if(!rows.length)return;var s=el('div','sec');s.appendChild(el('h3',null,t('seasons')+' ('+rows.length+')'));
       rows.forEach(function(r){
-        var row=el('div','sn');row.appendChild(posterBox({name:t('season')+' '+r.season_number,poster_file:r.poster_file}));
+        var row=el('div','sn');row.appendChild(posterBox({name:t('season')+' '+r.season_number,poster_file:r.poster_file},'',true));
         var b=el('div');b.appendChild(el('b',null,t('season')+' '+r.season_number+(r.episodes?' · '+r.episodes+' '+(r.episodes===1?t('ep1'):t('eps')):'')));
         if(r.season_description&&r.season_description.trim())b.appendChild(el('p',null,r.season_description.trim()));
         row.appendChild(b);s.appendChild(row);
@@ -442,7 +443,7 @@ function openRequest(){
   else{
     var ul=el('ul','rl');
     reqList.forEach(function(x){
-      var li=el('li');li.appendChild(posterBox({name:x.name,poster_file:x.poster_file}));
+      var li=el('li');li.appendChild(posterBox({name:x.name,poster_file:x.poster_file},'',true));
       var d=el('div');d.appendChild(el('b',null,x.name));d.appendChild(el('span',null,x.type==='Series'?t('ser'):(x.year||'')));li.appendChild(d);
       var rm=el('button',null,t('remove'));rm.type='button';rm.addEventListener('click',function(){toggleReq(x)});li.appendChild(rm);ul.appendChild(li);
     });pc.appendChild(ul);
