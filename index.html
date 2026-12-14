@@ -155,6 +155,8 @@ button{cursor:pointer}
 .gg button.on{background:var(--am);border-color:var(--am);color:var(--amtx)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
+.tp{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:45;background:var(--am);color:var(--amtx);border:0;border-radius:999px;padding:10px 20px;font-weight:800;font-size:15px;box-shadow:0 4px 14px var(--sh);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.tp.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .sidegrp{margin-bottom:18px}
 .sidegrp h4{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mu);margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -174,6 +176,7 @@ button{cursor:pointer}
   .tb,.bb{display:none}
   .main{padding:16px 22px 110px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+  .tp{left:calc(50% + 130px);bottom:84px}
   .rq{position:fixed;left:260px;right:0;bottom:0;z-index:40;display:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;background:var(--bg);border-top:1px solid var(--line)}
   .rq.show{display:flex}
   .rq b{font-weight:800}
@@ -220,6 +223,7 @@ button{cursor:pointer}
 </nav>
 <div class="ov" id="ov"><div class="pn" id="pn" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
+<button type="button" class="tp" id="tp"></button>
 
 <script>
 (function(){
@@ -242,8 +246,8 @@ en:{all:'All',movies:'English',series:'Series',swa:'Swahili',kids:'Kids',ph:'Sea
  err:'Could Not Load The Catalogue.',retry:'Try Again',score:'TMDB Score',cast:'Main Cast',story:'Story',seasons:'Seasons',season:'Season',allseas:'All Seasons',yt:'Open On YouTube',tna:'Trailer Not Available In Your Country',cerr:'Trailer could not load. Please try again.',tsr:'Search Trailer On YouTube',ytc:'✕ Close Trailer',eps:'Episodes',
  ep1:'Episode',remove:'Remove',emptyreq:'Your Request Is Empty. Tap “+ Add” On Any Title.',copied:'Link Copied',titles:'Titles',title1:'Title',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Your Request',close:'Close',tmdb:'Scores and film data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
- hi:'Hello FlashBack Movies, I would like to request these ',thx:' Thank you.',wmov:'movies',wser:'series',wmix:'titles',wser1:'(Series)'},
-sw:{all:'Zote',movies:'English',series:'Series',swa:'Swahili',kids:'Watoto',ph:'Tafuta Jina Au Waigizaji',genre:'Genre',sort:'Panga',
+ hi:'Hello FlashBack Movies, I would like to request these ',thx:' Thank you.',wmov:'movies',wser:'series',wmix:'titles',wser1:'(Series)',top:'Top'},
+sw:{top:'Juu',all:'Zote',movies:'English',series:'Series',swa:'Swahili',kids:'Watoto',ph:'Tafuta Jina Au Waigizaji',genre:'Genre',sort:'Panga',
  s_new:'Mpya Zaidi',s_score:'Alama Kubwa',s_az:'A hadi Z',add:'+ Ongeza',added:'✓ Imeongezwa',req:'+ Omba',share:'➤ Share',trailer:'▶ Tazama Trailer',
  view:'Angalia Maombi',wa:'Omba kwa WhatsApp',more:'Onyesha zaidi',show:'Onyesha matokeo',clear:'Futa',none:'Hakuna Kilichopatikana. Jaribu Utafutaji Mwingine.',
  err:'Imeshindwa Kupakia Orodha.',retry:'Jaribu Tena',score:'Alama Ya TMDB',cast:'Waigizaji Wakuu',story:'Hadithi',seasons:'Seasons',season:'Season',allseas:'Seasons Zote',yt:'Fungua YouTube',tna:'Trailer Haipatikani Nchini Kwako',cerr:'Trailer imeshindwa kufunguka. Jaribu tena.',tsr:'Tafuta Trailer YouTube',ytc:'✕ Funga Trailer',eps:'Episodes',
@@ -662,13 +666,20 @@ function openSort(){
 }
 
 /* ---------- Language ---------- */
+function tpLabel(){var b=$('tp');if(b)b.textContent='↑ '+t('top')}
+function tpShow(){var b=$('tp');if(b)b.classList.toggle('show',(window.pageYOffset||document.documentElement.scrollTop)>700)}
 function setLang(l){
   lang=l;document.documentElement.lang=l;try{localStorage.setItem('fbm_lang',l)}catch(e){}
   document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
-  $('ft').textContent=t('tmdb');
+  $('ft').textContent=t('tmdb');tpLabel();
   buildControls();render(true);
   if(curPanel==='req')openRequest();
 }
+
+/* ---------- Back to top ---------- */
+tpLabel();
+$('tp').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+window.addEventListener('scroll',tpShow,{passive:true});
 
 /* ---------- Load ---------- */
 var COLS='id,type,name,year,genres,poster_file,tmdb_score_pct,swahili,kids,main_cast,runtime_minutes,age_rating';
