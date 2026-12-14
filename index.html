@@ -446,7 +446,13 @@ function render(reset){
   $('cnt').textContent=view.length.toLocaleString('en-US')+' '+t('titles');
   $('more').hidden=shown>=view.length;$('more').textContent=t('more');
   $('msg').textContent=view.length||!all.length?'':t('none');
-  updateReqUi();
+  updateReqUi();warm();
+}
+var wT=0;
+function warm(){
+  clearTimeout(wT);
+  try{if(navigator.connection&&navigator.connection.saveData)return}catch(e){}
+  wT=setTimeout(function(){for(var i=shown;i<Math.min(view.length,shown+24);i++){var f=view[i].poster_file;if(f){var im=new Image();im.decoding='async';im.src=tUrl(f)}}},700);
 }
 
 /* ---------- Panels ---------- */
@@ -704,17 +710,26 @@ function fetchLive(){
     });
   }).then(function(parts){return [].concat.apply([],parts)});
 }
+function liveFresh(){try{return Date.now()-(+localStorage.getItem('fbm_live')||0)<18e5}catch(e){return false}}
+function liveCount(){
+  return rest('titles?select=id&limit=1',{Prefer:'count=exact'}).then(function(r){
+    if(!r.ok)throw new Error(r.status);return +((r.headers.get('Content-Range')||'').split('/')[1])||-1;
+  }).catch(function(){return -1});
+}
 function load(){
   $('msg').textContent='…';
-  var haveSnap=false;
-  /* 1. quick copy hosted with the site: first screen appears at once */
-  fetch('catalog.json').then(json).then(function(rows){
-    if(!all.length&&rows.length){haveSnap=true;setAll(rows);showAll()}
+  /* 1. quick copy hosted with the site (kept on the phone by sw.js): first screen appears at once */
+  var snap=fetch('catalog.json').then(json).then(function(rows){
+    if(!all.length&&rows.length){setAll(rows);showAll()}
   }).catch(function(){});
-  /* 2. live data from Supabase is the truth; update the screen only if it differs */
-  fetchLive().then(function(rows){
-    if(!all.length){setAll(rows);showAll();return}
-    if(sig(rows)!==sig(all)){setAll(rows);render(true)}
+  /* 2. live data from Supabase is the truth. Seen recently and the title count is unchanged: skip the big download */
+  snap.then(function(){return all.length&&liveFresh()?liveCount():-1}).then(function(n){
+    if(n>0&&n===all.length)return;
+    return fetchLive().then(function(rows){
+      try{localStorage.setItem('fbm_live',String(Date.now()))}catch(e){}
+      if(!all.length){setAll(rows);showAll();return}
+      if(sig(rows)!==sig(all)){setAll(rows);render(true)}
+    });
   }).catch(function(){
     if(all.length)return;
     var m=$('msg');m.textContent=t('err')+' ';var b=el('button','more',t('retry'));b.type='button';b.addEventListener('click',load);m.appendChild(b);
