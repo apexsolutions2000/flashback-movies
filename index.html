@@ -547,6 +547,7 @@ function openDetail(id,season){
   }
   function seasonView(d,rows,serTr){
     var sel=el('div','ssel'),spn=el('div','spn'),chips=[];
+    pf.parentNode.removeChild(pf);
     more.appendChild(sel);more.appendChild(spn);
     function show(r,keepScroll){
       chips.forEach(function(c){var on=c.__n===r.season_number;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false')});
