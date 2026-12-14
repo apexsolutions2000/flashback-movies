@@ -9,10 +9,10 @@ if(code){fetch(SB+'/rest/v1/rpc/owner_stats',{method:'POST',headers:{apikey:KEY,
  var o=document.getElementById('o');o.textContent='';
  var NM={flashback:'FlashBack Movies',elimu:'Elimu Mkononi',apex:'Apex Solutions'};
  function tbl(rows,head){var t=document.createElement('table');t.innerHTML='<tr><th>'+head+'</th><th>Today</th><th>This Week</th><th>All Time</th></tr>';rows.forEach(function(r){var tr=document.createElement('tr');r.forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});t.appendChild(tr)});return t}
- var sv=[['All Sites',d.visits_today,d.visits_week,d.visits_all]],sr=[['All Sites',d.requests_today,d.requests_week,d.requests_all]];
+ var sv=[],sr=[];
  (d.sites||[]).forEach(function(x){var n=NM[x.site]||x.site;sv.push([n,x.vt,x.vw,x.va]);if(x.ra>0)sr.push([n,x.rt,x.rw,x.ra])});
  var t=tbl(sv,'Visits');
- o.appendChild(t);if(sr.length>1)o.appendChild(tbl(sr,'Titles Requested'));var h=document.createElement('h3');h.textContent='Most Requested';o.appendChild(h);
+ o.appendChild(t);if(sr.length)o.appendChild(tbl(sr,'Titles Requested'));var h=document.createElement('h3');h.textContent='Most Requested';o.appendChild(h);
  var t2=document.createElement('table');(d.top_titles||[]).forEach(function(r){var tr=document.createElement('tr');[r.name,r.n].forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});t2.appendChild(tr)});o.appendChild(t2);
 }).catch(function(){document.getElementById('o').textContent='Access denied or stats not set up.'})}
 </script></body></html>
