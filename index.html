@@ -64,6 +64,8 @@ button{cursor:pointer}
 /* bottom bar (phones) */
 .bb{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .bb button{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 6px;font-weight:700;font-size:14px;position:relative}
+.bb button.gon{background:color-mix(in srgb,var(--am) 16%,var(--bg2));border:2px solid var(--am)}
+.bb button.gs{font-size:12px;line-height:1.2}
 .bb button.vr{background:var(--am);border-color:var(--am);color:var(--amtx)}
 .bb .nb{display:inline-block;min-width:20px;background:var(--amtx);color:var(--am);border-radius:999px;font-size:12px;padding:1px 6px;margin-left:6px}
 .bb .dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--am)}
@@ -329,7 +331,9 @@ function buildControls(){
   sortOpts().forEach(function(d){var b=el('button',f.sort===d[0]?'on':'',t(d[1]));b.type='button';b.addEventListener('click',function(){f.sort=d[0];buildControls();render(true)});rd.appendChild(b)});
   g3.appendChild(rd);sd.appendChild(g3);
   /* bottom bar */
-  $('bg').textContent=t('genre')+(genreCount()?' ('+genreCount()+')':'');
+  var gl=GENRES.filter(function(g){return f.genres[g]}),bg=$('bg');
+  bg.textContent=!gl.length?t('genre'):gl.length===1?gl[0]:gl.length===2?gl[0]+' + '+gl[1]:gl[0]+' + '+(gl.length-1);
+  bg.classList.toggle('gon',gl.length>0);bg.classList.toggle('gs',gl.length>1);
   $('bs').textContent=t('sort');
   updateReqUi();
 }
