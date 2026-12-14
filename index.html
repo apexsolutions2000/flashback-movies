@@ -720,6 +720,7 @@ $('rqb').addEventListener('click',openRequest);
 $('ov').addEventListener('click',function(e){if(e.target===$('ov'))closePanel()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closePanel()});
 setLang(lang);
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 if(STATS_ENABLED&&!sessionStorage.getItem('fbm_v')){try{sessionStorage.setItem('fbm_v','1')}catch(e){}logStat('visit',null)}
 load();
 })();
