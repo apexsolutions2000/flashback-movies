@@ -182,8 +182,10 @@ button{cursor:pointer}
   .hb{border-radius:0}
   .ov.show .pn{animation-name:pinx}.ov.out .pn{transform:translateX(100%)}
   @keyframes pinx{from{transform:translateX(100%)}to{transform:none}}
-  .dh{grid-template-columns:1fr;gap:12px}
-  .dh .pt{max-width:240px;margin:0}
+  .dh{grid-template-columns:190px 1fr;gap:16px}
+  .dh.np{grid-template-columns:1fr}
+  .dh .pt{max-width:none;margin:0}
+  .dh h2{font-size:24px;margin-top:0}
   .tbar{display:none}
   .big{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;background:rgba(0,0,0,.25);border:0}
   .big span{width:64px;height:64px;border-radius:50%;background:var(--am);color:var(--amtx);display:flex;align-items:center;justify-content:center;font-size:26px;padding-left:5px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
