@@ -247,14 +247,14 @@ var GMAP={'History & War':['History','War']};
 var L={
 en:{all:'All',movies:'English',series:'Series',swa:'Swahili',kids:'Kids',ph:'Search Title Or Cast',genre:'Genre',sort:'Sort',
  s_new:'Newest',s_score:'Highest Score',s_az:'A to Z',add:'+ Add',added:'✓ Added',req:'+ Request',share:'➤ Share',trailer:'▶ Watch Trailer',
- view:'View Requests',wa:'Request on WhatsApp',more:'Load more',show:'Show results',clear:'Clear',none:'Nothing Found. Try Another Search Or Filter.',
+ view:'View Requests',wa:'Request on WhatsApp',more:'Load more',show:'Show results',clear:'Clear',matchall:'Match all',none:'Nothing Found. Try Another Search Or Filter.',
  err:'Could Not Load The Catalogue.',retry:'Try Again',score:'TMDB Score',cast:'Main Cast',story:'Story',seasons:'Seasons',season:'Season',allseas:'All Seasons',yt:'Open On YouTube',tna:'Trailer Not Available In Your Country',cerr:'Trailer could not load. Please try again.',tsr:'Search Trailer On YouTube',ytc:'✕ Close Trailer',eps:'Episodes',
  ep1:'Episode',remove:'Remove',emptyreq:'Your Request Is Empty. Tap “+ Add” On Any Title.',copied:'Link Copied',titles:'Titles',title1:'Title',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Your Request',close:'Close',tmdb:'Scores and film data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
  hi:'Hello FlashBack Movies, I would like to request these ',thx:' Thank you.',wmov:'movies',wser:'series',wmix:'titles',wser1:'(Series)',top:'Top'},
 sw:{top:'Juu',all:'Zote',movies:'English',series:'Series',swa:'Swahili',kids:'Watoto',ph:'Tafuta Jina Au Waigizaji',genre:'Genre',sort:'Panga',
  s_new:'Mpya Zaidi',s_score:'Alama Kubwa',s_az:'A hadi Z',add:'+ Ongeza',added:'✓ Imeongezwa',req:'+ Omba',share:'➤ Share',trailer:'▶ Tazama Trailer',
- view:'Angalia Maombi',wa:'Omba kwa WhatsApp',more:'Onyesha zaidi',show:'Onyesha matokeo',clear:'Futa',none:'Hakuna Kilichopatikana. Jaribu Utafutaji Mwingine.',
+ view:'Angalia Maombi',wa:'Omba kwa WhatsApp',more:'Onyesha zaidi',show:'Onyesha matokeo',clear:'Futa',matchall:'Zote kwa pamoja',none:'Hakuna Kilichopatikana. Jaribu Utafutaji Mwingine.',
  err:'Imeshindwa Kupakia Orodha.',retry:'Jaribu Tena',score:'Alama Ya TMDB',cast:'Waigizaji Wakuu',story:'Hadithi',seasons:'Seasons',season:'Season',allseas:'Seasons Zote',yt:'Fungua YouTube',tna:'Trailer Haipatikani Nchini Kwako',cerr:'Trailer imeshindwa kufunguka. Jaribu tena.',tsr:'Tafuta Trailer YouTube',ytc:'✕ Funga Trailer',eps:'Episodes',
  ep1:'Episode',remove:'Ondoa',emptyreq:'Ombi Lako Ni Tupu. Gusa “+ Ongeza” Kwenye Jina Lolote.',copied:'Link Imenakiliwa',titles:'Majina',title1:'Jina',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Ombi Lako',close:'Funga',tmdb:'Alama na taarifa za filamu kutoka TMDB. Bidhaa hii inatumia TMDB API lakini haijaidhinishwa wala kuthibitishwa na TMDB.',
@@ -274,7 +274,7 @@ function isWide(){return window.matchMedia('(min-width:768px)').matches}
 
 /* ---------- State ---------- */
 var all=[],byId={},view=[],shown=0;
-var f={type:'all',q:'',genres:{},sort:'new'};
+var f={type:'all',q:'',genres:{},sort:'new',all:false};
 var reqList=[];            /* [{id,type,name,year}] */
 try{var rr=JSON.parse(localStorage.getItem('fbm_req')||'[]');if(Array.isArray(rr))reqList=rr.filter(function(x){return x&&x.id&&x.name})}catch(e){}
 function saveReq(){try{localStorage.setItem('fbm_req',JSON.stringify(reqList))}catch(e){}}
@@ -323,6 +323,7 @@ function buildControls(){
   var ch=el('div','chips');
   GENRES.forEach(function(g){var b=el('button',f.genres[g]?'on':'',g);b.type='button';b.addEventListener('click',function(){f.genres[g]=!f.genres[g];buildControls();render(true)});ch.appendChild(b)});
   g2.appendChild(ch);
+  var mc=el('div','chips');mc.style.marginTop='8px';var ma=el('button',f.all?'on':'',t('matchall'));ma.type='button';ma.addEventListener('click',function(){f.all=!f.all;buildControls();render(true)});mc.appendChild(ma);g2.appendChild(mc);
   if(genreCount()){var c=el('button','clr',t('clear'));c.type='button';c.addEventListener('click',function(){f.genres={};buildControls();render(true)});g2.appendChild(c)}
   sd.appendChild(g2);
   var g3=el('div','sidegrp');g3.appendChild(el('h4',null,t('sort')));var rd=el('div','rd');
@@ -432,7 +433,7 @@ function apply(){
     if(f.type==='Movie'||f.type==='Series'){if(x.type!==f.type||x.swahili||x.kids)return false}
     else if(f.type==='swa'){if(!x.swahili)return false}
     else if(f.type==='kids'){if(!x.kids)return false}
-    if(gs.length){var ok=false;for(var i=0;i<gs.length&&!ok;i++){var m=GMAP[gs[i]]||[gs[i]];for(var j=0;j<m.length;j++)if(x.genres&&x.genres.indexOf(m[j])>-1){ok=true;break}}if(!ok)return false}
+    if(gs.length){var hit=0;for(var i=0;i<gs.length;i++){var m=GMAP[gs[i]]||[gs[i]],h=false;for(var j=0;j<m.length;j++)if(x.genres&&x.genres.indexOf(m[j])>-1){h=true;break}if(h)hit++}if(f.all?hit<gs.length:!hit)return false}
     if(q&&x._s.indexOf(q)<0)return false;return true;
   });
   var s=f.sort;
@@ -457,7 +458,7 @@ var wT=0;
 function warm(){
   clearTimeout(wT);
   try{if(navigator.connection&&navigator.connection.saveData)return}catch(e){}
-  wT=setTimeout(function(){for(var i=shown;i<Math.min(view.length,shown+24);i++){var f=view[i].poster_file;if(f){var im=new Image();im.decoding='async';im.src=tUrl(f)}}},700);
+  wT=setTimeout(function(){for(var i=shown;i<Math.min(view.length,shown+24);i++){var pf=view[i].poster_file;if(pf){var im=new Image();im.decoding='async';im.src=tUrl(pf)}}},700);
 }
 
 /* ---------- Big poster (tap the pop-up poster to enlarge, tap again to close) ---------- */
@@ -672,9 +673,10 @@ function openGenres(){
   var gg=el('div','gg');var tmp={};for(var k in f.genres)tmp[k]=f.genres[k];
   GENRES.forEach(function(g){var b=el('button',tmp[g]?'on':'',g);b.type='button';b.addEventListener('click',function(){tmp[g]=!tmp[g];b.classList.toggle('on',!!tmp[g])});gg.appendChild(b)});
   pc.appendChild(gg);
+  var tAll=f.all,mg=el('div','gg');mg.style.marginTop='14px';var mb=el('button',tAll?'on':'',t('matchall'));mb.type='button';mb.style.gridColumn='1 / -1';mb.style.borderStyle='dashed';mb.addEventListener('click',function(){tAll=!tAll;mb.classList.toggle('on',tAll)});mg.appendChild(mb);pc.appendChild(mg);
   var pf=el('div','pf');
   var c=el('button',null,t('clear'));c.type='button';c.addEventListener('click',function(){tmp={};gg.querySelectorAll('button').forEach(function(b){b.classList.remove('on')})});
-  var s=el('button','pri',t('show'));s.type='button';s.addEventListener('click',function(){f.genres=tmp;closePanel();buildControls();render(true)});
+  var s=el('button','pri',t('show'));s.type='button';s.addEventListener('click',function(){f.genres=tmp;f.all=tAll;closePanel();buildControls();render(true)});
   pf.appendChild(c);pf.appendChild(s);$('pn').appendChild(pf);openPanel();
 }
 function openSort(){
