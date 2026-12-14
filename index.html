@@ -86,7 +86,8 @@ button{cursor:pointer}
 .pc{padding:4px 16px 8px;flex:1}
 .dh{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start}
 .dh .pt{border-radius:10px;cursor:default}
-.dh h2{font-size:20px;line-height:1.2;padding-right:40px}
+.dh h2{font-size:20px;line-height:1.2}
+.dh h2 .sn1{white-space:nowrap}
 .mt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .pl{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--mu);font-weight:600}
 .pl.g{color:var(--tx)}
@@ -129,8 +130,9 @@ button{cursor:pointer}
 .dh.np{grid-template-columns:1fr}
 .yl.cl{margin-left:16px}
 .yl{display:inline-block;margin-top:8px;color:var(--am);font-weight:700;font-size:13.5px;text-decoration:underline}
-.pf{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.pf{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .pf button{flex:1;border-radius:12px;padding:13px;font-weight:800;border:1.5px solid var(--am);background:transparent;color:var(--am)}
+.pf .tpf{flex:1 1 100%}
 .pf button.on,.pf button.pri{background:var(--am);color:var(--amtx)}
 .pf button.wa{background:var(--wa);border-color:var(--wa);color:var(--watx)}
 .rl{list-style:none;margin-top:6px}
@@ -515,6 +517,7 @@ function openDetail(id,season){
   var dh=el('div','dh');
   var pt=posterBox(x);dh.appendChild(pt);
   var info=el('div');var h2=el('h2',null,x.name);info.appendChild(h2);
+  function setTitle(n){h2.textContent='';h2.appendChild(document.createTextNode(x.name+' '));h2.appendChild(el('span','sn1','('+t('season')+' '+n+')'))}
   var mt=el('div','mt');
   if(x.type==='Movie'||x.year){if(x.year)mt.appendChild(el('span','pl',String(x.year)))}
   var rt=runtime(x);if(rt)mt.appendChild(el('span','pl',rt));
@@ -538,16 +541,16 @@ function openDetail(id,season){
   function epLine(r){return r&&r.episodes?r.episodes+' '+(r.episodes===1?t('ep1'):t('eps')):''}
   function standardView(d,rows,serTr){
     if(x.type==='Series'&&rows.length===1){
-      h2.textContent=x.name+' ('+t('season')+' '+rows[0].season_number+')';
+      setTitle(rows[0].season_number);
       var e1=epLine(rows[0]),d1=(d.description||'').trim();
       if(e1||d1)more.appendChild(secOf(t('story'),d1,e1));
     }else if(d.description&&d.description.trim())more.appendChild(secOf(t('story'),d.description.trim()));
     if(x.cast_ok!==false&&x.main_cast&&x.main_cast.trim())more.appendChild(secOf(t('cast'),x.main_cast.trim()));
     if(serTr){
-      var bar=el('button','tbar',t('trailer'));bar.type='button';
-      var stop=function(){tvBox.textContent='';pt.classList.remove('hid');bar.classList.remove('hid');dh.classList.remove('np')};
-      var play=function(){tvBox.textContent='';tvBox.appendChild(ytPlayer(serTr,x.name,stop));pt.classList.add('hid');bar.classList.add('hid');dh.classList.add('np');tvBox.scrollIntoView({block:'nearest'})};
-      bar.addEventListener('click',play);slot.appendChild(bar);
+      var bar=el('button','tpf pri',t('trailer'));bar.type='button';
+      var stop=function(){tvBox.textContent='';pt.classList.remove('hid');dh.classList.remove('np')};
+      var play=function(){tvBox.textContent='';tvBox.appendChild(ytPlayer(serTr,x.name,stop));pt.classList.add('hid');dh.classList.add('np');tvBox.scrollIntoView({block:'nearest'})};
+      bar.addEventListener('click',function(){tvBox.firstChild?stop():play()});pf.appendChild(bar);
       var big=el('button','big');big.type='button';big.setAttribute('aria-label',t('trailer'));big.appendChild(el('span',null,'▶'));big.addEventListener('click',play);pt.appendChild(big);
     }
     updateReqUi();
@@ -559,7 +562,7 @@ function openDetail(id,season){
     function show(r,keepScroll){
       chips.forEach(function(c){var on=c.__n===r.season_number;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false')});
       spn.textContent='';
-      h2.textContent=x.name+' ('+t('season')+' '+r.season_number+')';
+      setTitle(r.season_number);
       var desc=(r.season_description||'').trim()||(d.description||'').trim();
       var eL=epLine(r);if(desc||eL)spn.appendChild(secOf(t('story'),desc,eL));
       if(x.cast_ok!==false&&x.main_cast&&x.main_cast.trim())spn.appendChild(secOf(t('cast'),x.main_cast.trim()));
