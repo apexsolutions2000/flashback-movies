@@ -505,7 +505,8 @@ function openDetail(id,season){
   if(x.genres&&x.genres.length){var gm=el('div','mt');x.genres.forEach(function(g){gm.appendChild(el('span','pl g',g))});info.appendChild(gm)}
   var slot=el('div');info.appendChild(slot);
   dh.appendChild(info);pc.appendChild(dh);
-  var tvBox=el('div');pc.appendChild(tvBox);
+  var tvBox=el('div');pc.appendChild(tvBox);var serTr='',serDone=false,fbBtns=[];
+  function syncFb(){if(serDone&&!serTr)fbBtns.forEach(function(b){if(b.parentNode)b.parentNode.removeChild(b)})}
   var more=el('div');pc.appendChild(more);
   var pf=el('div','pf');
   var rb=el('button');rb.type='button';rb.setAttribute('data-rqbtn',x.id);rb.addEventListener('click',function(){x.type==='Series'?toggleSeries(x):toggleReq(x)});
@@ -516,7 +517,7 @@ function openDetail(id,season){
   rest('titles?select=description,trailer_link&id=eq.'+x.id).then(json).then(function(r){
     var d=r[0]||{};
     if(d.description&&d.description.trim()){var s=el('div','sec');s.appendChild(el('h3',null,t('story')));s.appendChild(el('p',null,d.description.trim()));more.insertBefore(s,more.firstChild)}
-    var id=d.trailer_link?ytId(d.trailer_link):'';
+    var id=d.trailer_link?ytId(d.trailer_link):'';serTr=id;serDone=true;syncFb();
     if(id){
       var bar=el('button','tbar',t('trailer'));bar.type='button';
       var stop=function(){tvBox.textContent='';pt.classList.remove('hid');bar.classList.remove('hid');dh.classList.remove('np')};
@@ -546,6 +547,10 @@ function openDetail(id,season){
         if(sid){var tb=el('button',null,'▶ Trailer');tb.type='button';tb.addEventListener('click',function(){
           if(b.querySelector('.tvw')){b.querySelector('.tvw').remove();return}
           b.appendChild(ytPlayer(sid,x.name+' '+t('season')+' '+r.season_number,function(){var w=b.querySelector('.tvw');if(w)w.remove()}))});ac.appendChild(tb)}
+        else{var fb=el('button',null,'▶ Series Trailer');fb.type='button';fb.addEventListener('click',function(){
+          if(b.querySelector('.tvw')){b.querySelector('.tvw').remove();return}
+          if(!serTr)return;
+          b.appendChild(ytPlayer(serTr,x.name,function(){var w=b.querySelector('.tvw');if(w)w.remove()}))});ac.appendChild(fb);fbBtns.push(fb);syncFb()}
         b.appendChild(ac);
         var tog=function(open){
           var was=row.classList.contains('open'),want=open===undefined?!was:open;
