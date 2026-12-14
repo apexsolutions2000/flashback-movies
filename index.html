@@ -240,7 +240,9 @@ var STATS_ENABLED=false;       /* set true only after stats.sql has been run */
 var SITE_URL='';               /* OPEN: final site address for Share links; empty = this page's address */
 var DEFAULT_LANG='sw';         /* FINAL: Swahili by default; the EN | SW toggle remembers the visitor's choice */
 var PAGE=48;
-var GENRES=['Action','Adventure','Animation','Babies','Comedy','Crime','Documentary','Drama','Family','Fantasy','History','Horror','Music','Mystery','Romance','Sci-Fi','Thriller','War','Western','Reality','Soap','Talk'];
+var GENRES=['Action','Adventure','Animation','Babies','Comedy','Crime','Drama','Family','Fantasy','History & War','Horror','Music','Mystery','Romance','Sci-Fi','Thriller','Western'];
+/* filter buttons that cover more than one stored genre; Soap, Reality and Documentary have no button (their titles stay under Drama and the rest) */
+var GMAP={'History & War':['History','War']};
 
 var L={
 en:{all:'All',movies:'English',series:'Series',swa:'Swahili',kids:'Kids',ph:'Search Title Or Cast',genre:'Genre',sort:'Sort',
@@ -430,7 +432,7 @@ function apply(){
     if(f.type==='Movie'||f.type==='Series'){if(x.type!==f.type||x.swahili||x.kids)return false}
     else if(f.type==='swa'){if(!x.swahili)return false}
     else if(f.type==='kids'){if(!x.kids)return false}
-    if(gs.length){var ok=false;for(var i=0;i<gs.length;i++)if(x.genres&&x.genres.indexOf(gs[i])>-1){ok=true;break}if(!ok)return false}
+    if(gs.length){var ok=false;for(var i=0;i<gs.length&&!ok;i++){var m=GMAP[gs[i]]||[gs[i]];for(var j=0;j<m.length;j++)if(x.genres&&x.genres.indexOf(m[j])>-1){ok=true;break}}if(!ok)return false}
     if(q&&x._s.indexOf(q)<0)return false;return true;
   });
   var s=f.sort;
