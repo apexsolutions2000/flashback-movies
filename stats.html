@@ -1,25 +1,81 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>FlashBack Stats</title>
-<style>body{font:15px system-ui,sans-serif;background:#0f1115;color:#eef0f5;max-width:560px;margin:0 auto;padding:20px}h1{font-size:20px}h1 b{color:#f5b301}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:8px;border-bottom:1px solid #2a2f3b;text-align:left}th{color:#98a0b2;font-weight:600}h2{font-size:17px;margin:26px 0 4px;color:#f5b301}</style></head><body>
-<h1>FlashBack <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Apex Stats</title>
+<style>
+:root{--bg:#0f1115;--c:#171a21;--l:#2a2f3b;--tx:#eef0f5;--mu:#98a0b2;--am:#f5b301;--up:#3ecf8e;--dn:#ff6b6b}
+*{box-sizing:border-box}body{font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx);max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:20px;margin:4px 0 12px}h1 b{color:var(--am)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;background:var(--c);border:1px solid var(--l);color:var(--mu);border-radius:12px;padding:10px 4px;font:600 13px system-ui;cursor:pointer}
+.tabs button.on{background:var(--am);border-color:var(--am);color:#1a1300}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.card{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:10px 10px 9px}
+.card small{display:block;color:var(--mu);font-size:11.5px;font-weight:600}.card b{display:block;font-size:24px;margin:2px 0 1px;letter-spacing:-.5px}.card i{font-style:normal;font-size:12px;font-weight:700}
+.up{color:var(--up)}.dn{color:var(--dn)}.fl{color:var(--mu)}
+.box{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px;margin-top:10px}
+.box h3{margin:0 0 8px;font-size:13.5px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.4px;display:flex;justify-content:space-between}
+.box h3 span{color:var(--tx);text-transform:none;letter-spacing:0}
+.ch{display:flex;align-items:flex-end;gap:2px;height:84px}.ch div{flex:1;background:var(--am);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}.ch div:last-child{background:#ffd666;opacity:1}
+.ax{display:flex;justify-content:space-between;color:var(--mu);font-size:11px;margin-top:4px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--l);font-size:14px}.row:first-of-type{border-top:0}
+.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .v{font-weight:700}.row .v em{font-style:normal;color:var(--mu);font-weight:500;font-size:12px;margin-left:6px}
+.row .bar{grid-column:1/-1;height:4px;background:#232834;border-radius:2px;overflow:hidden}.row .bar u{display:block;height:100%;background:var(--am);opacity:.75;border-radius:2px}
+.more{display:block;width:100%;background:none;border:0;color:var(--am);font:600 13px system-ui;padding:8px 0 0;cursor:pointer}
+.pill{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}.pill b{font-weight:700}
+.box.dt{padding:0}.box.dt>summary{list-style:none;cursor:pointer;padding:13px 12px;margin:0;font-size:13.5px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center}
+.box.dt>summary::-webkit-details-marker{display:none}.box.dt>summary span{color:var(--tx);text-transform:none;letter-spacing:0}.box.dt>summary span:after{content:'▾';color:var(--am);margin-left:10px}.box.dt[open]>summary span:after{content:'▴'}
+.box.dt .in{padding:0 12px 12px}
+.dl{display:block;width:100%;margin-top:12px;background:var(--c);border:1px solid var(--am);color:var(--am);border-radius:12px;padding:11px;font:700 14px system-ui;cursor:pointer}
+.note{color:var(--mu);font-size:12px;margin-top:14px;text-align:center}
+</style></head><body>
+<h1>Apex <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
 <script>
 var SB='https://pqzjfqyqvbtgoaqkorup.supabase.co',KEY='sb_publishable_lTJvAwVOETgnRlwsRXHoLg_4_NeOSTA';
-var code=decodeURIComponent(location.hash.slice(1));
-if(code){fetch(SB+'/rest/v1/rpc/owner_stats',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code})})
-.then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+var code=decodeURIComponent(location.hash.slice(1)),D=null,cur='flashback';
+var SITES=[['flashback','FlashBack'],['elimu','Elimu Mkononi'],['apex','Apex Solutions']];
+/* what to list for each site: [kind, heading, rows shown] ; 'count' = just a total */
+var PLAN={
+ flashback:[['open','Titles Opened',8],['add','Titles Requested',8],['nofind','Searches With No Results',8],['search','Popular Searches',6],['trailer','Trailers Watched',6],['sent','Request Lists Sent','count'],['lang','Language',0],['tab','Tabs Used',0]],
+ elimu:[['open','Subjects Opened',8],['order','Order Taps',8],['free','Free Copies',5],['shared','Shared Via',0],['share','Share Button Taps','count']],
+ apex:[['service','Services Opened',6],['product','Products Opened',8],['wasend','WhatsApp Sends','count'],['lang','Language',0],['shared','Shared Via',0],['share','Share Button Taps','count']]
+};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function f(n){return (+n||0).toLocaleString('en-US')}
+function delta(a,b){if(!b)return a?['New','up']:['–','fl'];var p=Math.round((a-b)/b*100);return [(p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'% vs last week',p>0?'up':p<0?'dn':'fl']}
+function listFor(kind){
+ if(kind==='add')return (D.top_titles||[]).map(function(r){return {label:r.name,t:0,w:0,a:r.n}});
+ return D.events.filter(function(x){return x.site===cur&&x.kind===kind}).sort(function(a,b){return b.a-a.a});
+}
+function loadX(cb){if(window.XLSX)return cb();var t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=cb;t.onerror=function(){alert('Could not load the Excel tool. Check your internet and try again.')};document.head.appendChild(t)}
+function ld(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function xl(S){loadX(function(){
+ var wb=XLSX.utils.book_new(),nm=SITES.filter(function(x){return x[0]===cur})[0][1];
+ var sm=[['Site',nm],['Visits today',S.vt||0],['Visits last 7 days',S.vw||0],['Visits previous 7 days',S.vp||0],['Visits all time',S.va||0],['Exported',ld(new Date())]];
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sm),'Summary');
+ var dl=S.daily||[],t0=new Date();var dd=[['Date','Visits']];dl.forEach(function(n,i){var d=new Date(t0.getTime()-(dl.length-1-i)*864e5);dd.push([ld(d),n])});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dd),'Visits per day');
+ PLAN[cur].forEach(function(p){var rows=listFor(p[0]);if(!rows.length)return;var a=[['Item','Today','Last 7 days','All time']];rows.forEach(function(r){a.push([r.label,r.t||0,r.w||0,r.a||0])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),p[1].replace(/[\\\/?*\[\]:]/g,' ').slice(0,31))});
+ XLSX.writeFile(wb,'Apex Stats - '+nm+' - '+ld(new Date())+'.xlsx')})}
+function draw(){
  var o=document.getElementById('o');o.textContent='';
- var NM={flashback:'FlashBack Movies',elimu:'Elimu Mkononi',apex:'Apex Solutions'};
- function tbl(rows,head){var t=document.createElement('table');t.innerHTML='<tr><th>'+head+'</th><th>Today</th><th>This Week</th><th>All Time</th></tr>';rows.forEach(function(r){var tr=document.createElement('tr');r.forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});t.appendChild(tr)});return t}
- var sv=[],sr=[];
- (d.sites||[]).forEach(function(x){var n=NM[x.site]||x.site;sv.push([n,x.vt,x.vw,x.va]);if(x.ra>0)sr.push([n,x.rt,x.rw,x.ra])});
- var t=tbl(sv,'Visits');
- o.appendChild(t);if(sr.length)o.appendChild(tbl(sr,'Titles Requested'));var h=document.createElement('h3');h.textContent='Most Requested';o.appendChild(h);
- var t2=document.createElement('table');(d.top_titles||[]).forEach(function(r){var tr=document.createElement('tr');[r.name,r.n].forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});t2.appendChild(tr)});o.appendChild(t2);
- var ev=(d.events||[]).filter(function(x){return x.site==='elimu'});
- if(ev.length){var hh=document.createElement('h2');hh.textContent='Elimu Mkononi';o.appendChild(hh);
-  [['open','Subjects Opened',15],['order','Order Taps',15],['free','Free Copies',10],['shared','Shared Via',10]].forEach(function(k){
-   var rows=ev.filter(function(x){return x.kind===k[0]}).sort(function(a,b){return b.a-a.a}).slice(0,k[2]).map(function(x){return [x.label,x.t,x.w,x.a]});
-   if(rows.length)o.appendChild(tbl(rows,k[1]))});
-  var st=ev.filter(function(x){return x.kind==='share'}).reduce(function(s,x){return s+x.a},0);
-  if(st){var p=document.createElement('p');p.textContent='Share button taps (all time): '+st;o.appendChild(p)}}
-}).catch(function(){document.getElementById('o').textContent='Access denied or stats not set up.'})}
+ var tb=el('div','tabs');SITES.forEach(function(s){var b=el('button',s[0]===cur?'on':'',s[1]);b.type='button';b.onclick=function(){cur=s[0];draw()};tb.appendChild(b)});o.appendChild(tb);
+ var S=(D.sites||[]).filter(function(x){return x.site===cur})[0]||{vt:0,vw:0,va:0,vp:0,daily:[]};
+ var cs=el('div','cards');
+ [['Today',S.vt,null],['Last 7 Days',S.vw,delta(S.vw,S.vp)],['All Time',S.va,null]].forEach(function(c){var d=el('div','card');d.appendChild(el('small',null,'Visits · '+c[0]));d.appendChild(el('b',null,f(c[1])));if(c[2])d.appendChild(el('i',c[2][1],c[2][0]));cs.appendChild(d)});
+ o.appendChild(cs);
+ var bx=el('div','box');var h=el('h3',null,'Visits per day');h.appendChild(el('span',null,'last 30 days'));bx.appendChild(h);
+ var ch=el('div','ch'),dl=S.daily||[],mx=Math.max.apply(null,dl.concat([1]));dl.forEach(function(n){var b=el('div');b.style.height=Math.max(2,n/mx*100)+'%';b.title=n;ch.appendChild(b)});bx.appendChild(ch);
+ var ax=el('div','ax');ax.appendChild(el('span',null,'30 days ago'));ax.appendChild(el('span',null,'Today'));bx.appendChild(ax);o.appendChild(bx);
+ PLAN[cur].forEach(function(p){
+  var rows=listFor(p[0]);if(!rows.length)return;
+  var tot=rows.reduce(function(s,r){return s+r.a},0);
+  if(p[2]==='count'){var b0=el('div','box');var pl=el('div','pill');pl.appendChild(el('span',null,p[1]));pl.appendChild(el('b',null,f(tot)));b0.appendChild(pl);o.appendChild(b0);return}
+  var b=el('details','box dt'),sm=el('summary');sm.appendChild(el('b',null,p[1]));sm.appendChild(el('span',null,f(tot)));b.appendChild(sm);
+  var inn=el('div','in');b.appendChild(inn);
+  var max=rows[0].a||1,lim=p[2]||rows.length,shown=lim;
+  function paint(){var old=inn.querySelectorAll('.row,.more');old.forEach(function(x){x.remove()});
+   rows.slice(0,shown).forEach(function(r){var w=el('div','row');w.appendChild(el('span','n',r.label));var v=el('span','v',f(r.a));if(r.w)v.appendChild(el('em',null,f(r.w)+' this week'));w.appendChild(v);var br=el('div','bar'),u=document.createElement('u');u.style.width=Math.max(3,r.a/max*100)+'%';br.appendChild(u);w.appendChild(br);inn.appendChild(w)});
+   if(rows.length>shown){var m=el('button','more','Show '+Math.min(rows.length-shown,20)+' more');m.type='button';m.onclick=function(){shown+=20;paint()};inn.appendChild(m)}}
+  paint();o.appendChild(b)});
+ var dl=el('button','dl','⬇ Download Excel · '+(SITES.filter(function(x){return x[0]===cur})[0][1]));dl.type='button';dl.onclick=function(){xl(S)};o.appendChild(dl);
+ o.appendChild(el('div','note','Anonymous counts only · one visit per browser session'));
+}
+if(code){fetch(SB+'/rest/v1/rpc/owner_stats',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code})})
+.then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;D.events=D.events||[];draw()}).catch(function(){document.getElementById('o').textContent='Access denied or stats not set up.'})}
 </script></body></html>
