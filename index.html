@@ -78,6 +78,9 @@ button{cursor:pointer}
 .pn{position:absolute;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;left:0;right:0;bottom:0;max-height:92vh;max-height:calc(100dvh - 56px);border-radius:18px 18px 0 0;border-top:1px solid var(--line)}
 .hb{position:sticky;top:0;z-index:4;flex:none;height:46px;background:var(--bg);touch-action:none;cursor:grab;display:flex;justify-content:center;border-radius:18px 18px 0 0}
 .hb:active{cursor:grabbing}
+.hb .bt{display:none}
+.hb.tt .bt{display:block;position:absolute;left:0;right:58px;top:12px;padding:0 16px;font-weight:800;font-size:16px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.hb.tt .grab{position:absolute;top:6px;left:50%;margin:0 0 0 -21px}
 .grab{width:42px;height:4px;background:var(--mu);opacity:.55;border-radius:4px;margin-top:9px;flex:none}
 .hb .xb{position:absolute;top:4px;right:10px;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);font-size:20px;line-height:1}
 .pc{padding:4px 16px 8px;flex:1}
@@ -467,11 +470,15 @@ function dragClose(hb,pn){
 }
 function shell(){
   var pn=$('pn');pn.textContent='';pn.scrollTop=0;
-  var hb=el('div','hb');hb.appendChild(el('div','grab'));
+  var hb=el('div','hb');hb.appendChild(el('div','grab'));hb.appendChild(el('div','bt'));
   var x=el('button','xb','×');x.type='button';x.setAttribute('aria-label',t('close'));x.addEventListener('click',closePanel);hb.appendChild(x);pn.appendChild(hb);
   dragClose(hb,pn);
   var pc=el('div','pc');pn.appendChild(pc);return pc;
 }
+(function(){var pnEl=$('pn');if(!pnEl||!window.MutationObserver)return;
+  new MutationObserver(function(){var hb=pnEl.querySelector('.hb');if(!hb)return;var bt=hb.querySelector('.bt'),h=pnEl.querySelector('h2'),on=!!(h&&pnEl.querySelector('.tvw')),txt=on?h.textContent:'';
+    if(bt&&bt.textContent!==txt)bt.textContent=txt;hb.classList.toggle('tt',on)}).observe(pnEl,{childList:true,subtree:true,characterData:true});
+})();
 function ytId(u){
   try{var a=new URL(u);
     if(a.hostname.indexOf('youtu.be')>-1)return a.pathname.slice(1).split('/')[0];
