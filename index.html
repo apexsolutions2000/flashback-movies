@@ -237,14 +237,14 @@ var GENRES=['Action','Adventure','Animation','Comedy','Crime','Documentary','Dra
 
 var L={
 en:{all:'All',movies:'English',series:'Series',swa:'Swahili',kids:'Kids',ph:'Search Title Or Cast',genre:'Genre',sort:'Sort',
- s_new:'Newest',s_score:'Highest Score',s_az:'A to Z',add:'+ Add',added:'✓ Added',req:'+ Request',share:'➤ Share',trailer:'▶ Watch trailer',
+ s_new:'Newest',s_score:'Highest Score',s_az:'A to Z',add:'+ Add',added:'✓ Added',req:'+ Request',share:'➤ Share',trailer:'▶ Watch Trailer',
  view:'View Requests',wa:'Request on WhatsApp',more:'Load more',show:'Show results',clear:'Clear',none:'Nothing Found. Try Another Search Or Filter.',
  err:'Could Not Load The Catalogue.',retry:'Try Again',score:'TMDB Score',cast:'Main Cast',story:'Story',seasons:'Seasons',season:'Season',allseas:'All Seasons',yt:'Open On YouTube',tna:'Trailer Not Available In Your Country',cerr:'Trailer could not load. Please try again.',tsr:'Search Trailer On YouTube',ytc:'✕ Close Trailer',eps:'Episodes',
  ep1:'Episode',remove:'Remove',emptyreq:'Your Request Is Empty. Tap “+ Add” On Any Title.',copied:'Link Copied',titles:'Titles',title1:'Title',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Your Request',close:'Close',tmdb:'Scores and film data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
  hi:'Hello FlashBack Movies, I would like to request these ',thx:' Thank you.',wmov:'movies',wser:'series',wmix:'titles',wser1:'(Series)'},
 sw:{all:'Zote',movies:'English',series:'Series',swa:'Kiswahili',kids:'Kids',ph:'Tafuta Jina Au Waigizaji',genre:'Genre',sort:'Panga',
- s_new:'Mpya Zaidi',s_score:'Alama Kubwa',s_az:'A hadi Z',add:'+ Ongeza',added:'✓ Imeongezwa',req:'+ Omba',share:'➤ Share',trailer:'▶ Tazama trailer',
+ s_new:'Mpya Zaidi',s_score:'Alama Kubwa',s_az:'A hadi Z',add:'+ Ongeza',added:'✓ Imeongezwa',req:'+ Omba',share:'➤ Share',trailer:'▶ Tazama Trailer',
  view:'Angalia Maombi',wa:'Omba kwa WhatsApp',more:'Onyesha zaidi',show:'Onyesha matokeo',clear:'Futa',none:'Hakuna Kilichopatikana. Jaribu Utafutaji Mwingine.',
  err:'Imeshindwa Kupakia Orodha.',retry:'Jaribu Tena',score:'Alama Ya TMDB',cast:'Waigizaji Wakuu',story:'Hadithi',seasons:'Seasons',season:'Season',allseas:'Seasons Zote',yt:'Fungua YouTube',tna:'Trailer Haipatikani Nchini Kwako',cerr:'Trailer imeshindwa kufunguka. Jaribu tena.',tsr:'Tafuta Trailer YouTube',ytc:'✕ Funga Trailer',eps:'Episodes',
  ep1:'Episode',remove:'Ondoa',emptyreq:'Ombi Lako Ni Tupu. Gusa “+ Ongeza” Kwenye Jina Lolote.',copied:'Link Imenakiliwa',titles:'Majina',title1:'Jina',
@@ -486,10 +486,6 @@ function shell(){
   dragClose(hb,pn);
   var pc=el('div','pc');pn.appendChild(pc);return pc;
 }
-(function(){var pnEl=$('pn');if(!pnEl||!window.MutationObserver)return;
-  new MutationObserver(function(){var hb=pnEl.querySelector('.hb');if(!hb)return;var bt=hb.querySelector('.bt'),h=pnEl.querySelector('h2'),on=!!(h&&pnEl.querySelector('.tvw')),txt=on?h.textContent:'';
-    if(bt&&bt.textContent!==txt)bt.textContent=txt;hb.classList.toggle('tt',on)}).observe(pnEl,{childList:true,subtree:true,characterData:true});
-})();
 function ytId(u){
   try{var a=new URL(u);
     if(a.hostname.indexOf('youtu.be')>-1)return a.pathname.slice(1).split('/')[0];
