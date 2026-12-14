@@ -25,6 +25,7 @@ h1{font-size:20px;margin:4px 0 12px}h1 b{color:#1f6fd1}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.bt div{background:var(--bg);border-radius:10px;padding:8px 10px}.bt small{display:block;color:var(--mu);font-size:11.5px;font-weight:600}.bt b{font-size:18px}
 .wk{display:flex;align-items:flex-end;gap:6px;height:64px}.wk div{flex:1;text-align:center;font-size:11px;color:var(--mu)}.wk i{display:block;background:var(--am);opacity:.55;border-radius:3px 3px 0 0;margin-bottom:3px}.wk .pk i{opacity:1;background:#154f99}
 .hr{display:flex;align-items:flex-end;gap:2px;height:54px;margin-top:12px}.hr i{flex:1;background:var(--am);opacity:.55;border-radius:2px 2px 0 0;min-height:2px}.hr i.pk{opacity:1;background:#154f99}
+.me{margin-top:12px}.me p{margin:0 0 8px;font-size:13.5px;color:var(--mu);line-height:1.4}.me a{display:block;color:#154f99;font-weight:600;font-size:13.5px;padding:5px 0;text-decoration:none;overflow-wrap:anywhere}.me .st{font-weight:700;color:var(--tx)}
 .note{color:var(--mu);font-size:12px;margin-top:14px;text-align:center}
 </style></head><body>
 <h1>Apex <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
@@ -56,6 +57,14 @@ function best(S,o){var dw=S.dow||[],hs=S.hours||[],sd=dw.reduce(function(a,b){re
  if(sh){var hr=el('div','hr'),hm=Math.max.apply(null,hs),hp=mxi(hs);hs.forEach(function(n,i){var x=document.createElement('i');x.style.height=Math.max(2,n/hm*100)+'%';x.title=hl(i)+': '+n;if(i===hp)x.className='pk';hr.appendChild(x)});bx.appendChild(hr);var ax=el('div','ax');['12 am','6 am','12 pm','6 pm','11 pm'].forEach(function(t){ax.appendChild(el('span',null,t))});bx.appendChild(ax)}
  else bx.appendChild(el('div','note','Hour data starts from today (15 Dec) and builds up as visitors arrive.'));
  o.appendChild(bx)}
+function meBox(){var on=false;try{on=localStorage.getItem('apx_ignore')==='1'}catch(e){}
+ var b=el('details','box dt me'),sm=el('summary');sm.appendChild(el('b',null,"Don't count my visits"));sm.appendChild(el('span',null,on?'On here':'Off here'));b.appendChild(sm);
+ var i=el('div','in');b.appendChild(i);
+ i.appendChild(el('p',null,'This browser: '+(on?'your visits are NOT counted.':'your visits ARE counted.')));
+ var t=el('button','dl',on?'Count my visits again':"Don't count this browser");t.type='button';t.style.marginTop='0';t.onclick=function(){try{if(on)localStorage.removeItem('apx_ignore');else localStorage.setItem('apx_ignore','1')}catch(e){}draw()};i.appendChild(t);
+ i.appendChild(el('p',null,'Each web address needs it once per browser. Open these once on this device to switch it on for the other addresses (add ?ignore=0 to switch off):'));
+ ['https://apexsolutionstz.co.tz/?ignore=1','https://elimu.apexsolutionstz.co.tz/?ignore=1'].forEach(function(u){var a=el('a',null,u);a.href=u;a.target='_blank';a.rel='noopener';i.appendChild(a)});
+ o.appendChild(b)}
 function loadX(cb){if(window.XLSX)return cb();var t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=cb;t.onerror=function(){alert('Could not load the Excel tool. Check your internet and try again.')};document.head.appendChild(t)}
 function ld(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
 function xl(S){loadX(function(){
@@ -90,6 +99,7 @@ function draw(){
    rows.slice(0,shown).forEach(function(r){var w=el('div','row');w.appendChild(el('span','n',r.label));var v=el('span','v',f(r.a));if(r.w)v.appendChild(el('em',null,f(r.w)+' this week'));w.appendChild(v);var br=el('div','bar'),u=document.createElement('u');u.style.width=Math.max(3,r.a/max*100)+'%';br.appendChild(u);w.appendChild(br);inn.appendChild(w)});
    if(rows.length>shown){var m=el('button','more','Show '+Math.min(rows.length-shown,20)+' more');m.type='button';m.onclick=function(){shown+=20;paint()};inn.appendChild(m)}}
   paint();o.appendChild(b)});
+ meBox();
  var dl=el('button','dl','⬇ Download Excel · '+(SITES.filter(function(x){return x[0]===cur})[0][1]));dl.type='button';dl.onclick=function(){xl(S)};o.appendChild(dl);
  o.appendChild(el('div','note','Anonymous counts only · one visit per browser session'));
 }

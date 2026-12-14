@@ -239,6 +239,7 @@ var KEY='sb_publishable_lTJvAwVOETgnRlwsRXHoLg_4_NeOSTA';   /* public, read-only
 var WA='255626869909';
 var SHOW_SCORES=true;          /* set false to hide every TMDB score */
 var STATS_ENABLED=true;
+function ignoreMe(){try{var q=new URLSearchParams(location.search).get('ignore');if(q==='1')localStorage.setItem('apx_ignore','1');else if(q==='0')localStorage.removeItem('apx_ignore');return localStorage.getItem('apx_ignore')==='1'}catch(e){return false}}
 var SITE_URL='';               /* OPEN: final site address for Share links; empty = this page's address */
 var DEFAULT_LANG='sw';         /* FINAL: Swahili by default; the EN | SW toggle remembers the visitor's choice */
 var PAGE=48;
@@ -292,7 +293,7 @@ function rest(path,extra){
 }
 function json(r){if(!r.ok)throw new Error(r.status);return r.json()}
 function logStat(kind,id,label){
-  if(!STATS_ENABLED)return;
+  if(!STATS_ENABLED||ignoreMe())return;
   try{fetch(SB+'/rest/v1/stat_events',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({site:'flashback',kind:kind,title_id:id||null,label:label?String(label).slice(0,80):null}),keepalive:true}).catch(function(){})}catch(e){}
 }
 
