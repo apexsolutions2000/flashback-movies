@@ -291,9 +291,9 @@ function rest(path,extra){
   return fetch(SB+'/rest/v1/'+path,{headers:h});
 }
 function json(r){if(!r.ok)throw new Error(r.status);return r.json()}
-function logStat(kind,id){
+function logStat(kind,id,label){
   if(!STATS_ENABLED)return;
-  try{fetch(SB+'/rest/v1/stat_events',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({site:'flashback',kind:kind,title_id:id||null}),keepalive:true}).catch(function(){})}catch(e){}
+  try{fetch(SB+'/rest/v1/stat_events',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({site:'flashback',kind:kind,title_id:id||null,label:label?String(label).slice(0,80):null}),keepalive:true}).catch(function(){})}catch(e){}
 }
 
 /* ---------- Toast ---------- */
@@ -304,14 +304,15 @@ function typeSeg(){
   var box=el('div','seg');
   [['all','all'],['Movie','movies'],['Series','series'],['swa','swa'],['kids','kids']].forEach(function(d){
     var b=el('button',f.type===d[0]?'on':'',t(d[1]));b.type='button';
-    b.addEventListener('click',function(){f.type=d[0];buildControls();render(true)});
+    b.addEventListener('click',function(){f.type=d[0];logStat('tab',null,d[1]);buildControls();render(true)});
     box.appendChild(b);
   });
   return box;
 }
+var lastQ='';
 function searchBox(){
   var w=el('div','srch');var i=document.createElement('input');i.type='search';i.autocomplete='off';i.placeholder=t('ph');i.value=f.q;i.setAttribute('aria-label',t('ph'));
-  var tm;i.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){f.q=i.value;render(true)},150)});
+  var tm,sq;i.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){f.q=i.value;render(true)},150);clearTimeout(sq);sq=setTimeout(function(){var q=i.value.trim().toLowerCase();if(q.length>=3&&q!==lastQ){lastQ=q;logStat(view.length?'search':'nofind',null,q)}},1500)});
   w.appendChild(i);return w;
 }
 function sortOpts(){return [['new','s_new'],['score','s_score'],['az','s_az']].filter(function(d){return d[0]!=='score'||SHOW_SCORES})}
@@ -547,6 +548,7 @@ function loadYT(cb){
   setTimeout(function(){fin(false)},6000);
 }
 function ytPlayer(vid,title,onClose){
+  logStat('trailer',null,title);
   if(vid.indexOf('clip:')===0){
     var cw=el('div','tvw');var ct=el('div','tv');var v=document.createElement('video');
     v.src=SB+'/storage/v1/object/public/trailers/'+vid.slice(5).split('/').map(encodeURIComponent).join('/');
@@ -572,7 +574,7 @@ function ytPlayer(vid,title,onClose){
 }
 function openDetail(id,season){
   stopClips();
-  var x=byId[id];if(!x)return;curPanel='detail';
+  var x=byId[id];if(!x)return;curPanel='detail';logStat('open',null,x.name);
   var pc=shell();
   var dh=el('div','dh');
   var pt=posterBox(x);dh.appendChild(pt);
@@ -665,7 +667,7 @@ function openRequest(){
       var rm=el('button',null,t('remove'));rm.type='button';rm.addEventListener('click',function(){toggleReq(x)});li.appendChild(rm);ul.appendChild(li);
     });pc.appendChild(ul);
     var pf=el('div','pf');var w=el('button','wa',t('wa'));w.type='button';
-    w.addEventListener('click',function(){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(waText()),'_blank','noopener')});
+    w.addEventListener('click',function(){logStat('sent',null,reqList.length);window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(waText()),'_blank','noopener')});
     pf.appendChild(w);$('pn').appendChild(pf);
   }
   openPanel();updateReqUi();
@@ -756,7 +758,7 @@ function load(){
 }
 
 /* ---------- Wire up ---------- */
-document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-l'))})});
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){logStat('lang',null,b.getAttribute('data-l'));setLang(b.getAttribute('data-l'))})});
 $('more').addEventListener('click',function(){render(false)});
 $('bg').addEventListener('click',openGenres);
 $('bs').addEventListener('click',function(e){e.stopPropagation();openSort()});
