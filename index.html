@@ -419,7 +419,7 @@ function card(x){
 function apply(){
   var q=norm(f.q.trim()),gs=GENRES.filter(function(g){return f.genres[g]});
   var r=all.filter(function(x){
-    if(f.type==='Movie'||f.type==='Series'){if(x.type!==f.type)return false}
+    if(f.type==='Movie'||f.type==='Series'){if(x.type!==f.type||x.swahili)return false}
     else if(f.type==='swa'){if(!x.swahili)return false}
     else if(f.type==='kids'){if(!x.kids)return false}
     if(gs.length){var ok=false;for(var i=0;i<gs.length;i++)if(x.genres&&x.genres.indexOf(gs[i])>-1){ok=true;break}if(!ok)return false}
