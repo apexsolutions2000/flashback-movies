@@ -548,8 +548,8 @@ function openDetail(id,season){
     if(x.cast_ok!==false&&x.main_cast&&x.main_cast.trim())more.appendChild(secOf(t('cast'),x.main_cast.trim()));
     if(serTr){
       var bar=el('button','tpf pri',t('trailer'));bar.type='button';
-      var stop=function(){tvBox.textContent='';pt.classList.remove('hid');dh.classList.remove('np')};
-      var play=function(){tvBox.textContent='';tvBox.appendChild(ytPlayer(serTr,x.name,stop));pt.classList.add('hid');dh.classList.add('np');tvBox.scrollIntoView({block:'nearest'})};
+      var stop=function(){tvBox.textContent='';pt.classList.remove('hid');bar.classList.remove('hid');dh.classList.remove('np')};
+      var play=function(){tvBox.textContent='';tvBox.appendChild(ytPlayer(serTr,x.name,stop));pt.classList.add('hid');bar.classList.add('hid');dh.classList.add('np');tvBox.scrollIntoView({block:'nearest'})};
       bar.addEventListener('click',function(){tvBox.firstChild?stop():play()});pf.appendChild(bar);
       var big=el('button','big');big.type='button';big.setAttribute('aria-label',t('trailer'));big.appendChild(el('span',null,'▶'));big.addEventListener('click',play);pt.appendChild(big);
     }
@@ -571,8 +571,9 @@ function openDetail(id,season){
       var shb=el('button',null,t('share'));shb.type='button';shb.addEventListener('click',function(){doShare(x,r.season_number)});ac.appendChild(shb);
       var own=r.trailer_link?ytId(r.trailer_link):'',vid=own||serTr;
       if(vid){var tb=el('button','trb',own?'▶ Trailer':'▶ Series Trailer');tb.type='button';tb.addEventListener('click',function(){
-        var w=spn.querySelector('.tvw');if(w){w.remove();return}
-        spn.appendChild(ytPlayer(vid,x.name+(own?' '+t('season')+' '+r.season_number:''),function(){var w2=spn.querySelector('.tvw');if(w2)w2.remove()}));
+        var w=spn.querySelector('.tvw');if(w){w.remove();tb.classList.remove('hid');return}
+        tb.classList.add('hid');
+        spn.appendChild(ytPlayer(vid,x.name+(own?' '+t('season')+' '+r.season_number:''),function(){var w2=spn.querySelector('.tvw');if(w2)w2.remove();tb.classList.remove('hid')}));
         spn.querySelector('.tvw').scrollIntoView({block:'nearest',behavior:'smooth'})});ac.appendChild(tb)}
       spn.appendChild(ac);updateReqUi();
     }
