@@ -596,7 +596,7 @@ function openDetail(id,season){
   updateReqUi();openPanel();
   /* load the rest */
   var tp=rest('titles?select=description,description_sw,trailer_link,clip_file&id=eq.'+x.id).then(json).then(function(r){var o=r[0]||{};if(lang==='sw'&&o.description_sw&&o.description_sw.trim())o.description=o.description_sw;return o}).catch(function(){return {}});
-  var sp=x.type==='Series'?rest('seasons?select=season_number,season_description,season_description_sw,episodes,poster_file,trailer_link&title_id=eq.'+x.id+'&order=season_number.asc').then(json).then(function(a){if(lang==='sw')a.forEach(function(r){if(r.season_description_sw&&r.season_description_sw.trim())r.season_description=r.season_description_sw});return a}).catch(function(){return []}):Promise.resolve([]);
+  var sp=x.type==='Series'?rest('seasons?select=season_number,season_description,season_description_sw,episodes,poster_file,trailer_link,clip_file&title_id=eq.'+x.id+'&order=season_number.asc').then(json).then(function(a){if(lang==='sw')a.forEach(function(r){if(r.season_description_sw&&r.season_description_sw.trim())r.season_description=r.season_description_sw});return a}).catch(function(){return []}):Promise.resolve([]);
   function epTxt(r){return r.episodes?' · '+r.episodes+' '+(r.episodes===1?t('ep1'):t('eps')):''}
   function secOf(h,txt,ep){var s=el('div','sec');s.appendChild(el('h3',null,h));if(ep)s.appendChild(el('div','epl',ep));if(txt)s.appendChild(el('p',null,txt));return s}
   function epLine(r){return r&&r.episodes?r.episodes+' '+(r.episodes===1?t('ep1'):t('eps')):''}
@@ -630,7 +630,7 @@ function openDetail(id,season){
       var ac=el('div','sa');
       var qb=el('button');qb.type='button';qb.setAttribute('data-sbtn',x.id+':'+r.season_number);qb.addEventListener('click',function(){toggleSeason(x,r,rows)});ac.appendChild(qb);
       var shb=el('button',null,t('share'));shb.type='button';shb.addEventListener('click',function(){doShare(x,r.season_number)});ac.appendChild(shb);
-      var own=r.trailer_link?ytId(r.trailer_link):'';if(own&&own===serTr&&rows.length>1)own='';var vid=own||(rows.length===1?serTr:'');
+      var own=r.trailer_link?ytId(r.trailer_link):(r.clip_file?'clip:'+r.clip_file:'');if(own&&own===serTr&&rows.length>1)own='';var vid=own||(rows.length===1?serTr:'');
       if(vid){var tb=el('button','trb','▶ Trailer');tb.type='button';tb.addEventListener('click',function(){
         var w=spn.querySelector('.tvw');if(w){w.remove();tb.classList.remove('hid');return}
         tb.classList.add('hid');
