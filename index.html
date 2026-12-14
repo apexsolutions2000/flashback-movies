@@ -130,6 +130,9 @@ button{cursor:pointer}
 .dh.np{grid-template-columns:1fr}
 .yl.cl{margin-left:16px}
 .yl{display:inline-block;margin-top:8px;color:var(--am);font-weight:700;font-size:13.5px;text-decoration:underline}
+.sai{margin-top:14px}.sai button{flex:1 1 40%;padding:12px;font-size:15px;border-radius:10px}
+.sai .trb{flex:1 1 100%}
+.sai ~ div .tvw,.sai+div .tvw{margin-top:12px}
 .pf{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .pf button{flex:1;border-radius:12px;padding:13px;font-weight:800;border:1.5px solid var(--am);background:transparent;color:var(--am)}
 .pf .tpf{flex:1 1 100%}
@@ -528,10 +531,10 @@ function openDetail(id,season){
   dh.appendChild(info);pc.appendChild(dh);
   var tvBox=el('div');pc.appendChild(tvBox);
   var more=el('div');pc.appendChild(more);
-  var pf=el('div','pf');
+  var pf=el('div','sa sai');
   var rb=el('button');rb.type='button';rb.setAttribute('data-rqbtn',x.id);rb.addEventListener('click',function(){x.type==='Series'?toggleSeries(x):toggleReq(x)});
   var sb=el('button','',t('share'));sb.type='button';sb.addEventListener('click',function(){doShare(x)});
-  pf.appendChild(rb);pf.appendChild(sb);$('pn').appendChild(pf);
+  pf.appendChild(rb);pf.appendChild(sb);
   updateReqUi();openPanel();
   /* load the rest */
   var tp=rest('titles?select=description,trailer_link&id=eq.'+x.id).then(json).then(function(r){return r[0]||{}}).catch(function(){return {}});
@@ -546,18 +549,18 @@ function openDetail(id,season){
       if(e1||d1)more.appendChild(secOf(t('story'),d1,e1));
     }else if(d.description&&d.description.trim())more.appendChild(secOf(t('story'),d.description.trim()));
     if(x.cast_ok!==false&&x.main_cast&&x.main_cast.trim())more.appendChild(secOf(t('cast'),x.main_cast.trim()));
+    var tvBot=el('div');
     if(serTr){
-      var bar=el('button','tpf pri',t('trailer'));bar.type='button';
-      var stop=function(){tvBox.textContent='';pt.classList.remove('hid');bar.classList.remove('hid');dh.classList.remove('np')};
-      var play=function(){tvBox.textContent='';tvBox.appendChild(ytPlayer(serTr,x.name,stop));pt.classList.add('hid');bar.classList.add('hid');dh.classList.add('np');tvBox.scrollIntoView({block:'nearest'})};
-      bar.addEventListener('click',function(){tvBox.firstChild?stop():play()});pf.appendChild(bar);
-      var big=el('button','big');big.type='button';big.setAttribute('aria-label',t('trailer'));big.appendChild(el('span',null,'▶'));big.addEventListener('click',play);pt.appendChild(big);
+      var bar=el('button','trb',t('trailer'));bar.type='button';
+      var stop=function(){tvBot.textContent='';bar.classList.remove('hid')};
+      bar.addEventListener('click',function(){tvBot.textContent='';bar.classList.add('hid');tvBot.appendChild(ytPlayer(serTr,x.name,stop));tvBot.scrollIntoView({block:'nearest',behavior:'smooth'})});
+      pf.appendChild(bar);
     }
+    more.appendChild(pf);more.appendChild(tvBot);
     updateReqUi();
   }
   function seasonView(d,rows,serTr){
     var sel=el('div','ssel'),spn=el('div','spn'),chips=[];
-    pf.parentNode.removeChild(pf);
     more.appendChild(sel);more.appendChild(spn);
     function show(r,keepScroll){
       chips.forEach(function(c){var on=c.__n===r.season_number;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false')});
