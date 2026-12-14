@@ -1,27 +1,30 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Apex Stats</title>
 <style>
-:root{--bg:#0f1115;--c:#171a21;--l:#2a2f3b;--tx:#eef0f5;--mu:#98a0b2;--am:#f5b301;--up:#3ecf8e;--dn:#ff6b6b}
+:root{--bg:#eef3f8;--c:#ffffff;--l:#d9e3ee;--tx:#14213a;--mu:#5b6b86;--am:#1f6fd1;--up:#12a15f;--dn:#d93f3f}
 *{box-sizing:border-box}body{font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx);max-width:560px;margin:0 auto;padding:16px 14px 40px}
-h1{font-size:20px;margin:4px 0 12px}h1 b{color:var(--am)}
+h1{font-size:20px;margin:4px 0 12px}h1 b{color:#1f6fd1}
 .tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;background:var(--c);border:1px solid var(--l);color:var(--mu);border-radius:12px;padding:10px 4px;font:600 13px system-ui;cursor:pointer}
-.tabs button.on{background:var(--am);border-color:var(--am);color:#1a1300}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.card{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:10px 10px 9px}
+.tabs button.on{background:var(--am);border-color:var(--am);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.card{box-shadow:0 1px 2px rgba(20,30,60,.06);background:var(--c);border:1px solid var(--l);border-radius:14px;padding:10px 10px 9px}
 .card small{display:block;color:var(--mu);font-size:11.5px;font-weight:600}.card b{display:block;font-size:24px;margin:2px 0 1px;letter-spacing:-.5px}.card i{font-style:normal;font-size:12px;font-weight:700}
 .up{color:var(--up)}.dn{color:var(--dn)}.fl{color:var(--mu)}
-.box{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px;margin-top:10px}
+.box{box-shadow:0 1px 2px rgba(20,30,60,.06);background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px;margin-top:10px}
 .box h3{margin:0 0 8px;font-size:13.5px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.4px;display:flex;justify-content:space-between}
 .box h3 span{color:var(--tx);text-transform:none;letter-spacing:0}
-.ch{display:flex;align-items:flex-end;gap:2px;height:84px}.ch div{flex:1;background:var(--am);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}.ch div:last-child{background:#ffd666;opacity:1}
+.ch{display:flex;align-items:flex-end;gap:2px;height:84px}.ch div{flex:1;background:var(--am);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}.ch div:last-child{background:#154f99;opacity:1}
 .ax{display:flex;justify-content:space-between;color:var(--mu);font-size:11px;margin-top:4px}
 .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--l);font-size:14px}.row:first-of-type{border-top:0}
 .row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .v{font-weight:700}.row .v em{font-style:normal;color:var(--mu);font-weight:500;font-size:12px;margin-left:6px}
-.row .bar{grid-column:1/-1;height:4px;background:#232834;border-radius:2px;overflow:hidden}.row .bar u{display:block;height:100%;background:var(--am);opacity:.75;border-radius:2px}
-.more{display:block;width:100%;background:none;border:0;color:var(--am);font:600 13px system-ui;padding:8px 0 0;cursor:pointer}
+.row .bar{grid-column:1/-1;height:4px;background:#e6edf5;border-radius:2px;overflow:hidden}.row .bar u{display:block;height:100%;background:var(--am);opacity:.75;border-radius:2px}
+.more{display:block;width:100%;background:none;border:0;color:#154f99;font:600 13px system-ui;padding:8px 0 0;cursor:pointer}
 .pill{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}.pill b{font-weight:700}
 .box.dt{padding:0}.box.dt>summary{list-style:none;cursor:pointer;padding:13px 12px;margin:0;font-size:13.5px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center}
 .box.dt>summary::-webkit-details-marker{display:none}.box.dt>summary span{color:var(--tx);text-transform:none;letter-spacing:0}.box.dt>summary span:after{content:'▾';color:var(--am);margin-left:10px}.box.dt[open]>summary span:after{content:'▴'}
 .box.dt .in{padding:0 12px 12px}
 .dl{display:block;width:100%;margin-top:12px;background:var(--c);border:1px solid var(--am);color:var(--am);border-radius:12px;padding:11px;font:700 14px system-ui;cursor:pointer}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.bt div{background:var(--bg);border-radius:10px;padding:8px 10px}.bt small{display:block;color:var(--mu);font-size:11.5px;font-weight:600}.bt b{font-size:18px}
+.wk{display:flex;align-items:flex-end;gap:6px;height:64px}.wk div{flex:1;text-align:center;font-size:11px;color:var(--mu)}.wk i{display:block;background:var(--am);opacity:.55;border-radius:3px 3px 0 0;margin-bottom:3px}.wk .pk i{opacity:1;background:#154f99}
+.hr{display:flex;align-items:flex-end;gap:2px;height:54px;margin-top:12px}.hr i{flex:1;background:var(--am);opacity:.55;border-radius:2px 2px 0 0;min-height:2px}.hr i.pk{opacity:1;background:#154f99}
 .note{color:var(--mu);font-size:12px;margin-top:14px;text-align:center}
 </style></head><body>
 <h1>Apex <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
@@ -42,6 +45,17 @@ function listFor(kind){
  if(kind==='add')return (D.top_titles||[]).map(function(r){return {label:r.name,t:0,w:0,a:r.n}});
  return D.events.filter(function(x){return x.site===cur&&x.kind===kind}).sort(function(a,b){return b.a-a.a});
 }
+var DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],DS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function hl(h){var a=h%12||12;return a+' '+(h<12?'am':'pm')}
+function mxi(a){var m=0;for(var i=1;i<a.length;i++)if(a[i]>a[m])m=i;return m}
+function best(S,o){var dw=S.dow||[],hs=S.hours||[],sd=dw.reduce(function(a,b){return a+b},0),sh=hs.reduce(function(a,b){return a+b},0);
+ var bx=el('div','box');var h=el('h3',null,'Best times');h.appendChild(el('span',null,'last 30 days'));bx.appendChild(h);
+ var g=el('div','bt'),a=el('div'),b=el('div');a.appendChild(el('small',null,'Busiest day'));a.appendChild(el('b',null,sd?DN[mxi(dw)]:'–'));
+ b.appendChild(el('small',null,'Busiest hour'));b.appendChild(el('b',null,sh?hl(mxi(hs))+' – '+hl((mxi(hs)+1)%24):'Collecting…'));g.appendChild(a);g.appendChild(b);bx.appendChild(g);
+ var wk=el('div','wk'),dm=Math.max.apply(null,dw.concat([1])),pk=mxi(dw);dw.forEach(function(n,i){var d=el('div',sd&&i===pk?'pk':'');var bar=document.createElement('i');bar.style.height=Math.max(3,n/dm*44)+'px';d.appendChild(bar);d.appendChild(document.createTextNode(DS[i]));wk.appendChild(d)});bx.appendChild(wk);
+ if(sh){var hr=el('div','hr'),hm=Math.max.apply(null,hs),hp=mxi(hs);hs.forEach(function(n,i){var x=document.createElement('i');x.style.height=Math.max(2,n/hm*100)+'%';x.title=hl(i)+': '+n;if(i===hp)x.className='pk';hr.appendChild(x)});bx.appendChild(hr);var ax=el('div','ax');['12 am','6 am','12 pm','6 pm','11 pm'].forEach(function(t){ax.appendChild(el('span',null,t))});bx.appendChild(ax)}
+ else bx.appendChild(el('div','note','Hour data starts from today (15 Dec) and builds up as visitors arrive.'));
+ o.appendChild(bx)}
 function loadX(cb){if(window.XLSX)return cb();var t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=cb;t.onerror=function(){alert('Could not load the Excel tool. Check your internet and try again.')};document.head.appendChild(t)}
 function ld(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
 function xl(S){loadX(function(){
@@ -50,6 +64,8 @@ function xl(S){loadX(function(){
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sm),'Summary');
  var dl=S.daily||[],t0=new Date();var dd=[['Date','Visits']];dl.forEach(function(n,i){var d=new Date(t0.getTime()-(dl.length-1-i)*864e5);dd.push([ld(d),n])});
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dd),'Visits per day');
+ var bt=[['Weekday','Visits (last 30 days)']];(S.dow||[]).forEach(function(n,i){bt.push([DN[i],n])});bt.push([]);bt.push(['Hour','Visits (last 30 days)']);(S.hours||[]).forEach(function(n,i){bt.push([hl(i),n])});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(bt),'Best times');
  PLAN[cur].forEach(function(p){var rows=listFor(p[0]);if(!rows.length)return;var a=[['Item','Today','Last 7 days','All time']];rows.forEach(function(r){a.push([r.label,r.t||0,r.w||0,r.a||0])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),p[1].replace(/[\\\/?*\[\]:]/g,' ').slice(0,31))});
  XLSX.writeFile(wb,'Apex Stats - '+nm+' - '+ld(new Date())+'.xlsx')})}
 function draw(){
@@ -62,6 +78,7 @@ function draw(){
  var bx=el('div','box');var h=el('h3',null,'Visits per day');h.appendChild(el('span',null,'last 30 days'));bx.appendChild(h);
  var ch=el('div','ch'),dl=S.daily||[],mx=Math.max.apply(null,dl.concat([1]));dl.forEach(function(n){var b=el('div');b.style.height=Math.max(2,n/mx*100)+'%';b.title=n;ch.appendChild(b)});bx.appendChild(ch);
  var ax=el('div','ax');ax.appendChild(el('span',null,'30 days ago'));ax.appendChild(el('span',null,'Today'));bx.appendChild(ax);o.appendChild(bx);
+ best(S,o);
  PLAN[cur].forEach(function(p){
   var rows=listFor(p[0]);if(!rows.length)return;
   var tot=rows.reduce(function(s,r){return s+r.a},0);
