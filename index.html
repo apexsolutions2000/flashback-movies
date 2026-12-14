@@ -101,6 +101,7 @@ button{cursor:pointer}
 .ssel button{flex:none;min-width:52px;padding:9px 16px;border-radius:30px;background:var(--bg2);border:1px solid var(--line);font-weight:800}
 .ssel button.on{background:var(--am);border-color:var(--am);color:var(--amtx)}
 .sttl{font-size:18px;font-weight:800;margin-top:6px}
+.epl{font-weight:700;margin-bottom:4px}
 .sa .trb{flex:1 1 100%;background:var(--am);border-color:var(--am);color:var(--amtx)}
 .pl.st{font-weight:700}
 .spn .sa{margin-top:14px}.spn .sa button{flex:1 1 40%;padding:12px;font-size:15px;border-radius:10px}
@@ -506,7 +507,7 @@ function openDetail(id,season){
   var pc=shell();
   var dh=el('div','dh');
   var pt=posterBox(x);dh.appendChild(pt);
-  var info=el('div');info.appendChild(el('h2',null,x.name));
+  var info=el('div');var h2=el('h2',null,x.name);info.appendChild(h2);
   var mt=el('div','mt');
   if(x.type==='Movie'||x.year){if(x.year)mt.appendChild(el('span','pl',String(x.year)))}
   var rt=runtime(x);if(rt)mt.appendChild(el('span','pl',rt));
@@ -526,12 +527,14 @@ function openDetail(id,season){
   var tp=rest('titles?select=description,trailer_link&id=eq.'+x.id).then(json).then(function(r){return r[0]||{}}).catch(function(){return {}});
   var sp=x.type==='Series'?rest('seasons?select=season_number,season_description,episodes,poster_file,trailer_link&title_id=eq.'+x.id+'&order=season_number.asc').then(json).catch(function(){return []}):Promise.resolve([]);
   function epTxt(r){return r.episodes?' · '+r.episodes+' '+(r.episodes===1?t('ep1'):t('eps')):''}
-  function secOf(h,txt){var s=el('div','sec');s.appendChild(el('h3',null,h));s.appendChild(el('p',null,txt));return s}
+  function secOf(h,txt,ep){var s=el('div','sec');s.appendChild(el('h3',null,h));if(ep)s.appendChild(el('div','epl',ep));if(txt)s.appendChild(el('p',null,txt));return s}
+  function epLine(r){return r&&r.episodes?r.episodes+' '+(r.episodes===1?t('ep1'):t('eps')):''}
   function standardView(d,rows,serTr){
     if(x.type==='Series'&&rows.length===1){
-      var r1=rows[0],st=el('div','mt');st.appendChild(el('span','pl g st',t('season')+' '+r1.season_number+epTxt(r1).replace(/^ · /,' · ')));info.insertBefore(st,slot);
-    }
-    if(d.description&&d.description.trim())more.appendChild(secOf(t('story'),d.description.trim()));
+      h2.textContent=x.name+' ('+t('season')+' '+rows[0].season_number+')';
+      var e1=epLine(rows[0]),d1=(d.description||'').trim();
+      if(e1||d1)more.appendChild(secOf(t('story'),d1,e1));
+    }else if(d.description&&d.description.trim())more.appendChild(secOf(t('story'),d.description.trim()));
     if(x.cast_ok!==false&&x.main_cast&&x.main_cast.trim())more.appendChild(secOf(t('cast'),x.main_cast.trim()));
     if(serTr){
       var bar=el('button','tbar',t('trailer'));bar.type='button';
@@ -548,9 +551,9 @@ function openDetail(id,season){
     function show(r,keepScroll){
       chips.forEach(function(c){var on=c.__n===r.season_number;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false')});
       spn.textContent='';
-      spn.appendChild(el('div','sttl',t('season')+' '+r.season_number+epTxt(r)));
+      h2.textContent=x.name+' ('+t('season')+' '+r.season_number+')';
       var desc=(r.season_description||'').trim()||(d.description||'').trim();
-      if(desc)spn.appendChild(secOf(t('story'),desc));
+      var eL=epLine(r);if(desc||eL)spn.appendChild(secOf(t('story'),desc,eL));
       if(x.cast_ok!==false&&x.main_cast&&x.main_cast.trim())spn.appendChild(secOf(t('cast'),x.main_cast.trim()));
       var ac=el('div','sa');
       var qb=el('button');qb.type='button';qb.setAttribute('data-sbtn',x.id+':'+r.season_number);qb.addEventListener('click',function(){toggleSeason(x,r,rows)});ac.appendChild(qb);
