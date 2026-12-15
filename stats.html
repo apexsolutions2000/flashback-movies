@@ -99,7 +99,7 @@ function draw(){
    rows.slice(0,shown).forEach(function(r){var w=el('div','row');w.appendChild(el('span','n',r.label));var v=el('span','v',f(r.a));if(r.w)v.appendChild(el('em',null,f(r.w)+' this week'));w.appendChild(v);var br=el('div','bar'),u=document.createElement('u');u.style.width=Math.max(3,r.a/max*100)+'%';br.appendChild(u);w.appendChild(br);inn.appendChild(w)});
    if(rows.length>shown){var m=el('button','more','Show '+Math.min(rows.length-shown,20)+' more');m.type='button';m.onclick=function(){shown+=20;paint()};inn.appendChild(m)}}
   paint();o.appendChild(b)});
- meBox();
+
  var dl=el('button','dl','⬇ Download Excel · '+(SITES.filter(function(x){return x[0]===cur})[0][1]));dl.type='button';dl.onclick=function(){xl(S)};o.appendChild(dl);
  o.appendChild(el('div','note','Anonymous counts only · one visit per browser session'));
 }
