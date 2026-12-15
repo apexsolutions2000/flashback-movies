@@ -240,7 +240,8 @@ var KEY='sb_publishable_lTJvAwVOETgnRlwsRXHoLg_4_NeOSTA';   /* public, read-only
 var WA='255626869909';
 var SHOW_SCORES=true;          /* set false to hide every TMDB score */
 var STATS_ENABLED=true;
-function ignoreMe(){try{var q=new URLSearchParams(location.search).get('ignore');if(q==='1')localStorage.setItem('apx_ignore','1');else if(q==='0')localStorage.removeItem('apx_ignore');return localStorage.getItem('apx_ignore')==='1'}catch(e){return false}}
+function ignoreNote(h){try{if(window.__ign)return;window.__ign=1;var d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;background:#0b3d6e;color:#fff;padding:10px 16px;border-radius:10px;font:600 14px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:90vw';d.innerHTML=h;var a=function(){document.body.appendChild(d);setTimeout(function(){d.remove()},3000)};if(document.body)a();else document.addEventListener('DOMContentLoaded',a)}catch(e){}}
+function ignoreMe(){try{var q=new URLSearchParams(location.search).get('ignore');if(q==='1'){localStorage.setItem('apx_ignore','1');ignoreNote('Your visits on this site are not counted.<br><small>Ziara zako kwenye tovuti hii hazihesabiwi.</small>')}else if(q==='0'){localStorage.removeItem('apx_ignore');ignoreNote('Your visits are counted again.<br><small>Ziara zako zinahesabiwa tena.</small>')}return localStorage.getItem('apx_ignore')==='1'}catch(e){return false}}
 var SITE_URL='';               /* OPEN: final site address for Share links; empty = this page's address */
 var DEFAULT_LANG='sw';         /* FINAL: Swahili by default; the EN | SW toggle remembers the visitor's choice */
 var PAGE=48;
