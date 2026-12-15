@@ -57,11 +57,11 @@ function best(S,o){var dw=S.dow||[],hs=S.hours||[],sd=dw.reduce(function(a,b){re
  if(sh){var hr=el('div','hr'),hm=Math.max.apply(null,hs),hp=mxi(hs);hs.forEach(function(n,i){var x=document.createElement('i');x.style.height=Math.max(2,n/hm*100)+'%';x.title=hl(i)+': '+n;if(i===hp)x.className='pk';hr.appendChild(x)});bx.appendChild(hr);var ax=el('div','ax');['12 am','6 am','12 pm','6 pm','11 pm'].forEach(function(t){ax.appendChild(el('span',null,t))});bx.appendChild(ax)}
  else bx.appendChild(el('div','note','Hour data starts from today (15 Dec) and builds up as visitors arrive.'));
  o.appendChild(bx)}
-function meBox(){var on=false;try{on=localStorage.getItem('apx_ignore')==='1'}catch(e){}
+function meBox(){var on=false;try{on=localStorage.getItem('apx_ignore')==='1'}catch(e){}if(/(?:^|; )apx_ignore=1/.test(document.cookie))on=true;
  var b=el('details','box dt me'),sm=el('summary');sm.appendChild(el('b',null,"Don't count my visits"));sm.appendChild(el('span',null,on?'On here':'Off here'));b.appendChild(sm);
  var i=el('div','in');b.appendChild(i);
  i.appendChild(el('p',null,'This browser: '+(on?'your visits are NOT counted.':'your visits ARE counted.')));
- var t=el('button','dl',on?'Count my visits again':"Don't count this browser");t.type='button';t.style.marginTop='0';t.onclick=function(){try{if(on)localStorage.removeItem('apx_ignore');else localStorage.setItem('apx_ignore','1')}catch(e){}draw()};i.appendChild(t);
+ var t=el('button','dl',on?'Count my visits again':"Don't count this browser");t.type='button';t.style.marginTop='0';t.onclick=function(){try{if(on)localStorage.removeItem('apx_ignore');else localStorage.setItem('apx_ignore','1')}catch(e){}try{document.cookie='apx_ignore='+(on?'; max-age=0':'1; max-age=157680000')+'; path=/; SameSite=Lax; Secure'}catch(e){}draw()};i.appendChild(t);
  i.appendChild(el('p',null,'Each web address needs it once per browser. Open these once on this device to switch it on for the other addresses (add ?ignore=0 to switch off):'));
  ['https://apexsolutionstz.co.tz/?ignore=1','https://elimu.apexsolutionstz.co.tz/?ignore=1'].forEach(function(u){var a=el('a',null,u);a.href=u;a.target='_blank';a.rel='noopener';i.appendChild(a)});
  o.appendChild(b)}
