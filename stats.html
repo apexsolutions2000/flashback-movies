@@ -35,17 +35,19 @@ var code=decodeURIComponent(location.hash.slice(1)),D=null,cur='flashback';
 var SITES=[['flashback','FlashBack'],['elimu','Elimu Mkononi'],['apex','Apex Solutions']];
 /* what to list for each site: [kind, heading, rows shown] ; 'count' = just a total */
 var PLAN={
- flashback:[['open','Titles Opened',8],['add','Titles Requested',8],['nofind','Searches With No Results',8],['search','Popular Searches',6],['trailer','Trailers Watched',6],['sent','Request Lists Sent','count'],['lang','Language',0],['tab','Tabs Used',0]],
- elimu:[['open','Subjects Opened',8],['order','Order Taps',8],['free','Free Copies',5],['shared','Shared Via',0],['share','Share Button Taps','count']],
- apex:[['service','Services Opened',6],['product','Products Opened',8],['wasend','WhatsApp Sends','count'],['lang','Language',0],['shared','Shared Via',0],['share','Share Button Taps','count']]
+ flashback:[['open','Titles Opened',8],['add','Titles Requested',8],['nofind','Searches With No Results',8],['search','Popular Searches',6],['trailer','Trailers Watched',6],['sent','Request List WhatsApp Taps','count'],['lang','Language',0],['tab','Tabs Opened',0]],
+ elimu:[['open','Subjects Opened',8],['order','Order Button Taps',8],['free','Free Copy Download Taps',5],['shared','Shared Via',0],['share','Share Button Taps','count']],
+ apex:[['service','Services Opened',6],['product','Products Opened',8],['wasend','WhatsApp Button Taps','count'],['lang','Language',0],['shared','Shared Via',0],['share','Share Button Taps','count']]
 };
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function f(n){return (+n||0).toLocaleString('en-US')}
 function delta(a,b){if(!b)return a?['New','up']:['–','fl'];var p=Math.round((a-b)/b*100);return [(p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'% vs last week',p>0?'up':p<0?'dn':'fl']}
 var EN={'Ukaguzi wa Michoro':'Drawings Review','Makadirio ya Gharama':'Cost Estimates','Michoro ya Nyumba':'House Drawings','Upimaji':'Plot Layout','Mpangilio wa Kiwanja':'Plot Layout','Maji na Umeme':'Water and Electricity','Msingi':'Foundation','Kazi za Nje':'External Works','Useremala':'Carpentry','Ukubwa':'Sizes','Bei':'Price','Paa':'Roof','Usalama':'Security','Mpangilio':'Layout','Manunuzi':'Purchasing','Vifaa na Ufundi':'Materials and Workmanship','Mwanga na Hewa':'Light and Ventilation','Gharama':'Costs','Unyevu':'Dampness','Nyaraka':'Documents','Kupunguza Gharama':'Cost Savings','Vipimo':'Measurements','Kanuni':'Regulations','Mionekano':'Views','Muda':'Time','Septic na Soak Pit':'Septic Tank and Soak Pit'};
+var VAL={'whatsapp':'WhatsApp button tap','phone menu':'Phone share menu','copy link':'Copy link tap','en':'English','sw':'Swahili','swa':'Swahili movies'};
 function listFor(kind){
  if(kind==='add')return (D.top_titles||[]).map(function(r){return {label:r.name,t:0,w:0,a:r.n}});
  var rows=D.events.filter(function(x){return x.site===cur&&x.kind===kind});
+ if(kind==='shared'||kind==='lang'||kind==='tab')rows=rows.map(function(r){return {label:VAL[r.label]||(r.label?r.label.charAt(0).toUpperCase()+r.label.slice(1):r.label),t:r.t,w:r.w,a:r.a}});
  if(cur==='apex'&&(kind==='service'||kind==='product')){var m={},o=[];rows.forEach(function(r){var l=EN[r.label]||r.label;if(m[l]){m[l].t+=r.t||0;m[l].w+=r.w||0;m[l].a+=r.a||0}else{m[l]={label:l,t:r.t||0,w:r.w||0,a:r.a||0};o.push(m[l])}});rows=o}
  return rows.sort(function(a,b){return b.a-a.a});
 }
