@@ -42,9 +42,12 @@ var PLAN={
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function f(n){return (+n||0).toLocaleString('en-US')}
 function delta(a,b){if(!b)return a?['New','up']:['–','fl'];var p=Math.round((a-b)/b*100);return [(p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'% vs last week',p>0?'up':p<0?'dn':'fl']}
+var EN={'Ukaguzi wa Michoro':'Drawings Review','Makadirio ya Gharama':'Cost Estimates','Michoro ya Nyumba':'House Drawings','Upimaji':'Plot Layout','Mpangilio wa Kiwanja':'Plot Layout','Maji na Umeme':'Water and Electricity','Msingi':'Foundation','Kazi za Nje':'External Works','Useremala':'Carpentry','Ukubwa':'Sizes','Bei':'Price','Paa':'Roof','Usalama':'Security','Mpangilio':'Layout','Manunuzi':'Purchasing','Vifaa na Ufundi':'Materials and Workmanship','Mwanga na Hewa':'Light and Ventilation','Gharama':'Costs','Unyevu':'Dampness','Nyaraka':'Documents','Kupunguza Gharama':'Cost Savings','Vipimo':'Measurements','Kanuni':'Regulations','Mionekano':'Views','Muda':'Time','Septic na Soak Pit':'Septic Tank and Soak Pit'};
 function listFor(kind){
  if(kind==='add')return (D.top_titles||[]).map(function(r){return {label:r.name,t:0,w:0,a:r.n}});
- return D.events.filter(function(x){return x.site===cur&&x.kind===kind}).sort(function(a,b){return b.a-a.a});
+ var rows=D.events.filter(function(x){return x.site===cur&&x.kind===kind});
+ if(cur==='apex'&&(kind==='service'||kind==='product')){var m={},o=[];rows.forEach(function(r){var l=EN[r.label]||r.label;if(m[l]){m[l].t+=r.t||0;m[l].w+=r.w||0;m[l].a+=r.a||0}else{m[l]={label:l,t:r.t||0,w:r.w||0,a:r.a||0};o.push(m[l])}});rows=o}
+ return rows.sort(function(a,b){return b.a-a.a});
 }
 var DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],DS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 function hl(h){var a=h%12||12;return a+' '+(h<12?'am':'pm')}
