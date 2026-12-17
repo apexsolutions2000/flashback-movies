@@ -92,7 +92,7 @@ function loadX(cb){if(window.XLSX)return cb();var t=document.createElement('scri
 function ld(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
 function xl(S){loadX(function(){
  var wb=XLSX.utils.book_new(),nm=SITES.filter(function(x){return x[0]===cur})[0][1],rl=RANGES.filter(function(x){return x[0]===rng})[0][1];
- var sm=[['Site',nm],['Period',rl],['Visits',S.vis||0],['Engaged visits',S.act||0],['Opened an item',S.opened||0],['Orders',S.wa||0],['Visits previous period',S.visp||0],['Visits all time',S.visa||0],['Exported',ld(new Date())]];
+ var sm=[['Site',nm],['Period',rl],['Visits',S.vis||0],['Engaged visits',S.act||0],['Opened an item',S.opened||0],['Enquiries',S.wa||0],['Visits previous period',S.visp||0],['Visits all time',S.visa||0],['Exported',ld(new Date())]];
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sm),'Summary');
  var dl=S.daily||[],dr=S.daily_r||[],t0=new Date();var dd=[['Date','Visits']];dl.forEach(function(n,i){var d=new Date(t0.getTime()-(dl.length-1-i)*864e5);dd.push([ld(d),n])});
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dd),'Visits per day');
@@ -119,7 +119,7 @@ function draw(){
   if(i===1){d.appendChild(el('i','fl',pc(S.act,S.vis)+'% of visits'))}else if(c[2]){d.appendChild(el('i',c[2][1],c[2][0]))}
   cs.appendChild(d)});
  var w=el('div','card');
- w.appendChild(el('small',null,'Orders'));w.appendChild(el('b',null,f(S.wa)));
+ w.appendChild(el('small',null,'Enquiries'));w.appendChild(el('b',null,f(S.wa)));
  var sh=el('i','fl','Shared: '+f(shr));w.appendChild(sh);cs.appendChild(w);
  o.appendChild(cs);
  var bx=el('div','box');var h=el('h3',null,'Visits per day');bx.appendChild(h);
