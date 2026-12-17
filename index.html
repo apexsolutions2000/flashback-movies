@@ -272,8 +272,8 @@ function t(k){return L[lang][k]||k}
 var $=function(id){return document.getElementById(id)};
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function enc(p){return p.split('/').map(encodeURIComponent).join('/')}
-function pUrl(p){return p?SB+'/storage/v1/object/public/posters/'+enc(p):''}
-function tUrl(p){return p?'thumbs/'+enc(p.replace(/\.[^.\/]+$/,'')+'.webp'):''}
+function pUrl(p){return p?SB+'/storage/v1/object/public/posters/'+enc(p)+'?v=3':''}
+function tUrl(p){return p?'thumbs/'+enc(p.replace(/\.[^.\/]+$/,'')+'.webp')+'?v=3':''}
 function tUrlOld(p){return p?'thumbs/'+enc(p):''}   /* small copies hosted with the site; the full poster is the fallback */
 function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
 function isWide(){return window.matchMedia('(min-width:768px)').matches}
