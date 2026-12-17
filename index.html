@@ -37,6 +37,13 @@ button{cursor:pointer}
 .seg button.on{background:var(--am);color:var(--amtx)}
 .tb .seg{margin-top:10px}
 .cnt{display:none}
+.cd{position:relative}
+.nwt{position:absolute;top:8px;left:8px;z-index:2;background:var(--am);color:var(--amtx);font:800 11px/1 system-ui,sans-serif;padding:4px 8px;border-radius:7px;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.nwc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:9px 12px;border:1.5px solid var(--am);border-radius:12px;font-size:13.5px;font-weight:700;color:var(--tx)}
+.nwc .nwb{flex:1;text-align:left;background:none;border:0;padding:0;font:inherit;color:var(--am);cursor:pointer}
+.nwc .nwl{flex:1}
+.nwc button:not(.nwb){background:var(--am);color:var(--amtx);border:0;border-radius:9px;padding:7px 12px;font:800 13px/1 system-ui,sans-serif;cursor:pointer}
+.nwc[hidden]{display:none}
 @media(max-width:380px){.tb .seg button{font-size:12.5px}}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .cd{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
@@ -266,6 +273,7 @@ document.getElementById('fr-dl').addEventListener('click',function(){log('sprite
   <aside class="side" id="side"></aside>
   <main class="main">
     <div class="tb" id="tb"></div>
+    <div class="nwc" id="nwc" hidden></div>
     <div class="cnt" id="cnt" aria-live="polite"></div>
     <div class="grid" id="grid"></div>
     <div class="msg" id="msg"></div>
@@ -310,14 +318,16 @@ en:{all:'All',movies:'English',series:'Series',swa:'Swahili',kids:'Kids',ph:'Sea
  err:'Could Not Load The Catalogue.',retry:'Try Again',score:'TMDB Score',cast:'Main Cast',story:'Story',seasons:'Seasons',season:'Season',allseas:'All Seasons',yt:'Open On YouTube',tna:'Trailer Not Available In Your Country',cerr:'Trailer could not load. Please try again.',tsr:'Search Trailer On YouTube',ytc:'✕ Close Trailer',eps:'Episodes',
  ep1:'Episode',remove:'Remove',emptyreq:'Your Request Is Empty. Tap “+ Add” On Any Title.',copied:'Link Copied',titles:'Titles',title1:'Title',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Your Request',close:'Close',tmdb:'Scores and film data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
- hi:'Hello FlashBack Movies, I would like to request these ',thx:' Thank you.',wmov:'movies',wser:'series',wmix:'titles',wser1:'(Series)',top:'Top'},
+ hi:'Hello FlashBack Movies, I would like to request these ',thx:' Thank you.',wmov:'movies',wser:'series',wmix:'titles',wser1:'(Series)',top:'Top',
+ nw:'New',nwc1:'1 New Film Since Your Last Visit',nwcn:'%n New Films Since Your Last Visit',nwon:'Showing New Films Only',nwall:'Show All'},
 sw:{top:'Juu',all:'Zote',movies:'English',series:'Series',swa:'Swahili',kids:'Watoto',ph:'Tafuta Jina Au Waigizaji',genre:'Genre',sort:'Panga',
  s_new:'Mpya Zaidi',s_score:'Alama Kubwa',s_az:'A hadi Z',add:'+ Ongeza',added:'✓ Imeongezwa',req:'+ Omba',share:'➤ Share',trailer:'▶ Tazama Trailer',
  view:'Angalia Maombi',wa:'Omba kwa WhatsApp',more:'Onyesha zaidi',show:'Onyesha matokeo',clear:'Futa',none:'Hakuna Kilichopatikana. Jaribu Utafutaji Mwingine.',
  err:'Imeshindwa Kupakia Orodha.',retry:'Jaribu Tena',score:'Alama Ya TMDB',cast:'Waigizaji Wakuu',story:'Hadithi',seasons:'Seasons',season:'Season',allseas:'Seasons Zote',yt:'Fungua YouTube',tna:'Trailer Haipatikani Nchini Kwako',cerr:'Trailer imeshindwa kufunguka. Jaribu tena.',tsr:'Tafuta Trailer YouTube',ytc:'✕ Funga Trailer',eps:'Episodes',
  ep1:'Episode',remove:'Ondoa',emptyreq:'Ombi Lako Ni Tupu. Gusa “+ Ongeza” Kwenye Jina Lolote.',copied:'Link Imenakiliwa',titles:'Majina',title1:'Jina',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Ombi Lako',close:'Funga',tmdb:'Alama na taarifa za filamu kutoka TMDB. Bidhaa hii inatumia TMDB API lakini haijaidhinishwa wala kuthibitishwa na TMDB.',
- hi:'Habari FlashBack Movies, ningependa kuomba ',thx:' Asante.',wmov:'filamu hizi',wser:'series hizi',wmix:'majina haya',wser1:'(Series)'}
+ hi:'Habari FlashBack Movies, ningependa kuomba ',thx:' Asante.',wmov:'filamu hizi',wser:'series hizi',wmix:'majina haya',wser1:'(Series)',
+ nw:'Mpya',nwc1:'Filamu 1 Mpya Tangu Ziara Yako Ya Mwisho',nwcn:'Filamu %n Mpya Tangu Ziara Yako Ya Mwisho',nwon:'Inaonyesha Filamu Mpya Tu',nwall:'Onyesha Zote'}
 };
 var lang=DEFAULT_LANG;
 try{var sl=localStorage.getItem('fbm_lang');if(sl==='en'||sl==='sw')lang=sl}catch(e){}
@@ -341,6 +351,82 @@ function saveReq(){try{localStorage.setItem('fbm_req',JSON.stringify(reqList))}c
 function inReq(id){for(var i=0;i<reqList.length;i++)if(reqList[i].id===id)return true;return false}
 function hasReq(id,sn){for(var i=0;i<reqList.length;i++){var e=reqList[i];if(e.id===id&&(sn?e.season===sn:!e.season))return true}return false}
 function rkey(x){return x.id+(x.season?':'+x.season:'')}
+
+/* ---------- Remember the visitor's place, new films, request list ---------- */
+var POS_KEY='fbm_pos',SEEN_KEY='fbm_seen',t0=Date.now();
+var savedPos=null,posDone=false,newIds={},newCount=0,newOnly=false,newSig='',backAnchor=null,seenBase=null,liveSettled=false,saveT=0,sentAt=0;
+try{var sp0=JSON.parse(localStorage.getItem(POS_KEY)||'null');if(sp0&&typeof sp0==='object')savedPos=sp0}catch(e){}
+try{var sv0=localStorage.getItem(SEEN_KEY);if(sv0!==null&&sv0!==''&&!isNaN(+sv0))seenBase=+sv0}catch(e){}
+try{history.scrollRestoration='manual'}catch(e){}
+function maxId(){var m=0;for(var i=0;i<all.length;i++)if(all[i].id>m)m=all[i].id;return m}
+function hdTop(){var h=document.querySelector('.hd');return (h?h.getBoundingClientRect().bottom:0)+2}
+function curAnchor(){
+  var cs=$('grid').children,top=hdTop();
+  for(var i=0;i<cs.length;i++){var r=cs[i].getBoundingClientRect();if(r.bottom>top){var id=+cs[i].getAttribute('data-id');return id?{id:id,off:Math.round(r.top-top)}:null}}
+  return null;
+}
+function placeAnchor(a){
+  if(!a||!a.id)return false;
+  var idx=-1;for(var i=0;i<view.length;i++)if(view[i].id===a.id){idx=i;break}
+  if(idx<0)return false;
+  var o=PAGE,tgt=Math.min(view.length,idx+o);if(tgt>shown){PAGE=tgt-shown;render(false);PAGE=o}   /* one extra page below, so the page is tall enough to scroll to the spot */
+  var c=$('grid').querySelector('[data-id="'+a.id+'"]');if(!c)return false;
+  window.scrollBy(0,c.getBoundingClientRect().top-hdTop()-(a.off||0));
+  return true;
+}
+function savePos(){
+  if(!posDone||!all.length||newOnly)return;
+  var a=curAnchor();
+  try{localStorage.setItem(POS_KEY,JSON.stringify({type:f.type,q:f.q,genres:f.genres,sort:f.sort,a:a?a.id:0,off:a?a.off:0,t:Date.now()}))}catch(e){}
+}
+function schedSave(){clearTimeout(saveT);saveT=setTimeout(savePos,300)}
+function restoreFilters(sp){
+  var ty=['all','Movie','Series','swa','kids'];
+  if(ty.indexOf(sp.type)>-1)f.type=sp.type;
+  if(typeof sp.q==='string')f.q=sp.q.slice(0,80);
+  if(sp.sort==='new'||sp.sort==='az'||(sp.sort==='score'&&SHOW_SCORES))f.sort=sp.sort;
+  f.genres={};if(sp.genres&&typeof sp.genres==='object')GENRES.forEach(function(g){if(sp.genres[g])f.genres[g]=true});
+}
+function markNew(){
+  newIds={};newCount=0;
+  if(seenBase!==null)for(var i=0;i<all.length;i++){var x=all[i];if(x.id>seenBase){newIds[x.id]=1;newCount++}}
+  if(!newCount)newOnly=false;
+}
+function settleSeen(){
+  liveSettled=true;
+  if(seenBase===null&&all.length){seenBase=maxId();try{localStorage.setItem(SEEN_KEY,String(seenBase))}catch(e){}}
+}
+function advanceSeen(){
+  if(!liveSettled||!all.length||Date.now()-t0<15000)return;
+  try{var m=maxId(),cur=+localStorage.getItem(SEEN_KEY)||0;if(m>cur)localStorage.setItem(SEEN_KEY,String(m))}catch(e){}
+}
+function drawChip(){
+  var c=$('nwc');if(!c)return;c.textContent='';
+  if(!newCount){c.hidden=true;return}
+  c.hidden=false;
+  if(newOnly){
+    c.appendChild(el('span','nwl',t('nwon')));
+    var b=el('button',null,t('nwall'));b.type='button';b.addEventListener('click',leaveNew);c.appendChild(b);
+  }else{
+    var b2=el('button','nwb',(newCount===1?t('nwc1'):t('nwcn').replace('%n',newCount))+' ›');b2.type='button';b2.addEventListener('click',enterNew);c.appendChild(b2);
+  }
+}
+function enterNew(){backAnchor=curAnchor();newSig=JSON.stringify(f);newOnly=true;render(true);window.scrollTo(0,0)}
+function leaveNew(){newOnly=false;render(true);if(!placeAnchor(backAnchor))window.scrollTo(0,0)}
+function pruneReq(rows){
+  if(!rows||rows.length<1500)return;
+  var ids={};rows.forEach(function(r){ids[r.id]=1});
+  var n=reqList.length;reqList=reqList.filter(function(x){return ids[x.id]});
+  if(reqList.length!==n){saveReq();updateReqUi()}
+}
+function onHide(){
+  savePos();advanceSeen();
+  /* the list is cleared once the visitor has gone to WhatsApp to send it */
+  if(sentAt&&Date.now()-sentAt<120000){sentAt=0;reqList=[];saveReq();if(curPanel==='req')closePanelNow();updateReqUi()}
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')onHide()});
+window.addEventListener('pagehide',onHide);
+window.addEventListener('scroll',schedSave,{passive:true});
 
 /* ---------- Network ---------- */
 function rest(path,extra){
@@ -473,10 +559,11 @@ function posterBox(x,cls,small){
   return b;
 }
 function card(x){
-  var c=el('div','cd');
+  var c=el('div','cd');c.setAttribute('data-id',x.id);
   var p=posterBox(x,'',true);p.setAttribute('aria-hidden','true');p.addEventListener('click',function(){openDetail(x.id)});
   
   c.appendChild(p);
+  if(newIds[x.id])c.appendChild(el('span','nwt',t('nw')));
   var bd=el('div','bd');bd.setAttribute('role','button');bd.tabIndex=0;
   bd.appendChild(el('b',null,x.name));
   if(x.type==='Movie'){var m=[];if(x.year)m.push(x.year);if(x.age_rating)m.push(x.age_rating);var sp=el('span','yr2');sp.appendChild(el('em',null,m.join(' · ')));if(SHOW_SCORES&&x.tmdb_score_pct!=null)sp.appendChild(el('i',null,'★ '+x.tmdb_score_pct+'%'));if(m.length||sp.children.length>1)bd.appendChild(sp)}
@@ -491,7 +578,9 @@ function card(x){
 /* ---------- Filtering and render ---------- */
 function apply(){
   var q=norm(f.q.trim()),gs=GENRES.filter(function(g){return f.genres[g]});
+  if(newOnly&&JSON.stringify(f)!==newSig)newOnly=false;
   var r=all.filter(function(x){
+    if(newOnly)return !!newIds[x.id];
     if(f.type==='Movie'||f.type==='Series'){if(x.type!==f.type||x.swahili||x.kids)return false}
     else if(f.type==='swa'){if(!x.swahili)return false}
     else if(f.type==='kids'){if(!x.kids)return false}
@@ -515,6 +604,7 @@ function render(reset){
   $('more').hidden=shown>=view.length;$('more').textContent=t('more');
   $('msg').textContent=view.length||!all.length?'':t('none');
   updateReqUi();warm();
+  if(reset){drawChip();if(posDone)schedSave()}
 }
 var wT=0;
 function warm(){
@@ -725,7 +815,7 @@ function openRequest(){
       var rm=el('button',null,t('remove'));rm.type='button';rm.addEventListener('click',function(){toggleReq(x)});li.appendChild(rm);ul.appendChild(li);
     });pc.appendChild(ul);
     var pf=el('div','pf');var w=el('button','wa',t('wa'));w.type='button';
-    w.addEventListener('click',function(){logStat('sent',null,reqList.length);window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(waText()),'_blank','noopener')});
+    w.addEventListener('click',function(){logStat('sent',null,reqList.length);window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(waText()),'_blank','noopener');sentAt=Date.now()});
     pf.appendChild(w);$('pn').appendChild(pf);
   }
   openPanel();updateReqUi();
@@ -773,9 +863,14 @@ function sig(rows){return JSON.stringify(rows.map(function(r){return [r.id,r.nam
 function setAll(rows){
   all=rows;byId={};
   all.forEach(function(x){x._n=norm(x.name);x._s=x._n+' '+norm(x.main_cast);byId[x.id]=x});
+  markNew();
 }
 function showAll(){
-  $('msg').textContent='';render(true);
+  $('msg').textContent='';
+  var first=!posDone,hashLink=location.hash.indexOf('#t=')===0;
+  if(first&&savedPos&&!hashLink){restoreFilters(savedPos);buildControls()}
+  render(true);
+  if(first){if(savedPos&&!hashLink&&savedPos.a)placeAnchor({id:savedPos.a,off:savedPos.off});posDone=true}
   if(!opened){opened=true;prefetchSeasons();var m=location.hash.match(/^#t=(\d+)(?:&s=(\d+))?/);if(m)openDetail(+m[1],m[2]?+m[2]:0)}
 }
 function fetchLive(){
@@ -803,11 +898,13 @@ function load(){
   }).catch(function(){});
   /* 2. live data from Supabase is the truth. Seen recently and the title count is unchanged: skip the big download */
   snap.then(function(){return all.length&&liveFresh()?liveCount():-1}).then(function(n){
-    if(n>0&&n===all.length)return;
+    if(n>0&&n===all.length){settleSeen();return}
     return fetchLive().then(function(rows){
       try{localStorage.setItem('fbm_live',String(Date.now()))}catch(e){}
-      if(!all.length){setAll(rows);showAll();return}
-      if(sig(rows)!==sig(all)){setAll(rows);render(true)}
+      pruneReq(rows);
+      if(!all.length){setAll(rows);showAll();settleSeen();return}
+      if(sig(rows)!==sig(all)){var a=curAnchor();setAll(rows);render(true);if(a)placeAnchor(a)}
+      settleSeen();
     });
   }).catch(function(){
     if(all.length)return;
