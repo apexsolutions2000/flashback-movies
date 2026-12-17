@@ -325,7 +325,7 @@ function t(k){return L[lang][k]||k}
 var $=function(id){return document.getElementById(id)};
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function enc(p){return p.split('/').map(encodeURIComponent).join('/')}
-var FIXP={'Portrait/HD/3489.jpg':1,'Portrait/HD/3465.jpg':1,'Portrait/HD/3527.jpg':1,'Portrait/HD/3517.jpg':1,'Portrait/HD/3551.jpg':1,'Portrait/HD/3543.jpg':1,'Portrait/HD/3300.jpg':1,'Portrait/HD/3470.jpg':1,'Portrait/HD/3540.jpg':1,'Portrait/HD/3498.jpg':1,'Portrait/HD/3240.jpg':1,'Portrait/HD/3318.jpg':1,'Portrait/HD/3259.jpg':1,'Portrait/HD/3526.jpg':1,'Portrait/HD/3462.jpg':1,'Portrait/HD/3040.jpg':1,'Portrait/HD/3485.jpg':1};function rv(p){return FIXP[p]?'4':'3'}
+var FIXP={'Portrait/HD/3261.jpg':1,'Portrait/HD/3489.jpg':1,'Portrait/HD/3465.jpg':1,'Portrait/HD/3527.jpg':1,'Portrait/HD/3517.jpg':1,'Portrait/HD/3551.jpg':1,'Portrait/HD/3543.jpg':1,'Portrait/HD/3300.jpg':1,'Portrait/HD/3470.jpg':1,'Portrait/HD/3540.jpg':1,'Portrait/HD/3498.jpg':1,'Portrait/HD/3240.jpg':1,'Portrait/HD/3318.jpg':1,'Portrait/HD/3259.jpg':1,'Portrait/HD/3526.jpg':1,'Portrait/HD/3462.jpg':1,'Portrait/HD/3040.jpg':1,'Portrait/HD/3485.jpg':1};function rv(p){return FIXP[p]?'4':'3'}
 function pUrl(p){return p?SB+'/storage/v1/object/public/posters/'+enc(p)+'?v='+rv(p):''}
 function tUrl(p){return p?'thumbs/'+enc(p.replace(/\.[^.\/]+$/,'')+'.webp')+'?v='+rv(p):''}
 function tUrlOld(p){return p?'thumbs/'+enc(p):''}   /* small copies hosted with the site; the full poster is the fallback */
