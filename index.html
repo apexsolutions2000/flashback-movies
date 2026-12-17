@@ -204,31 +204,31 @@ button{cursor:pointer}
 </style>
 <style>.intro{display:flex;gap:10px;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--am) 14%,var(--bg2));border-bottom:1px solid var(--line)}.intro p{margin:0;flex:1;font-size:14px;line-height:1.35;font-weight:600}.intro a{background:#25D366;color:#fff;font-weight:800;padding:10px 16px;border-radius:12px;text-decoration:none;font-size:14px}</style><style>
 html[lang=en] .sw,html[lang=sw] .en{display:none}
-.free{display:flex;gap:12px;align-items:stretch;margin:10px 14px 4px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px}
-.free .fl{flex:0 0 44%;display:flex;flex-direction:column;gap:6px}.free .ft{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;cursor:pointer}
-.free .ft img{width:100%;height:100%;object-fit:cover;display:block}
-.free .ft i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.free .ft i b{width:38px;height:38px;border-radius:50%;background:var(--am);color:var(--amtx);display:flex;align-items:center;justify-content:center;font-size:16px;padding-left:3px;font-style:normal;box-shadow:0 2px 10px rgba(0,0,0,.5)}
-.free .fb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.free .tag{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--am)}
-.free h3{margin:0;font-size:16px;line-height:1.2}
-.free .mt{font-size:12px;color:var(--mu);line-height:1.3}
-.free .bt{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
-.free .bt button{font:800 13px/1 system-ui,sans-serif;padding:9px 10px;border-radius:10px;border:0;cursor:pointer}
-.free .w{background:var(--am);color:var(--amtx)}
-.free a.d{display:inline-block;text-decoration:none;font:800 13px/1 system-ui,sans-serif;padding:9px 10px;border-radius:10px;cursor:pointer}.free .d{background:transparent;color:var(--tx);border:1.5px solid var(--line)!important}
-.free .cr{font-size:10px;color:var(--mu);line-height:1.3}
-.fo{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.75);display:none;align-items:flex-end;justify-content:center}
-.fo.on{display:flex}
-.fo .sh{width:100%;max-width:560px;background:var(--bg2);border-radius:18px 18px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px}
-.fo .pl{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
-.fo .pl img,.fo .pl iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
-.fo .pl i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.fo .pl i b{width:56px;height:56px;border-radius:50%;background:var(--am);color:var(--amtx);display:flex;align-items:center;justify-content:center;font-size:22px;padding-left:4px;font-style:normal}
-.fo h3{margin:0;font-size:17px}
-.fo .row{display:flex;gap:8px}
-.fo .row button{flex:1;font:800 14px/1 system-ui,sans-serif;padding:12px;border-radius:12px;border:0;cursor:pointer}
-.fo .yl{font-size:12px;color:var(--mu)}.fo .yl a{color:var(--am)}.fo .cl{background:transparent;color:var(--tx);border:1.5px solid var(--line)!important}
+.fr-row{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:calc(100% - 28px);margin:10px 14px 4px;padding:8px 12px 8px 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;text-align:left;color:var(--tx);font:inherit}
+.fr-th{position:relative;flex:0 0 104px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}
+.fr-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;padding:0;margin:0;border:0}
+.fr-th i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal}
+.fr-th b{width:26px;height:26px;border-radius:50%;background:var(--am);color:var(--amtx);display:flex;align-items:center;justify-content:center;font-size:11px;padding-left:2px}
+.fr-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fr-tag{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--am)}
+.fr-tx strong{font-size:16px;line-height:1.2}
+.fr-hint{font-size:12px;color:var(--mu);line-height:1.25}
+.fr-ch{font-size:22px;color:var(--mu);line-height:1}
+.fr-ov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.75);display:none;align-items:flex-end;justify-content:center}
+.fr-ov.on{display:flex}
+.fr-sh{box-sizing:border-box;width:100%;max-width:560px;background:var(--bg2);border-radius:18px 18px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px;color:var(--tx)}
+.fr-pl{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;cursor:pointer}
+.fr-pl img,.fr-pl iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;display:block;padding:0;margin:0}
+.fr-pl i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal}
+.fr-pl b{width:56px;height:56px;border-radius:50%;background:var(--am);color:var(--amtx);display:flex;align-items:center;justify-content:center;font-size:22px;padding-left:4px;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.fr-sh h3{margin:0;font-size:17px}
+.fr-mt{font-size:12px;color:var(--mu);line-height:1.35}
+.fr-yl{font-size:12px;color:var(--mu)}.fr-yl a{color:var(--am)}
+.fr-bt{display:flex;gap:8px}
+.fr-bt a,.fr-bt button{flex:1;text-align:center;text-decoration:none;font:800 14px/1 system-ui,sans-serif;padding:12px;border-radius:12px;border:0;cursor:pointer}
+.fr-bt a{background:var(--am);color:var(--amtx)}
+.fr-bt button{background:transparent;color:var(--tx);border:1.5px solid var(--line)}
+.fr-cr{font-size:10px;color:var(--mu);line-height:1.3}
 </style></head>
 <body>
 <header class="hd">
@@ -236,32 +236,31 @@ html[lang=en] .sw,html[lang=sw] .en{display:none}
   <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="sw">SW</button></div>
 </header>
 <div class="intro"><p><span class="sw">Chagua filamu unazotaka, kisha ziombe kwa WhatsApp. Utatumiwa moja kwa moja.</span><span class="en">Pick the films you want, then request them on WhatsApp. They are sent straight to you.</span></p><a href="https://wa.me/255626869909?text=Habari%20FlashBack%20Movies%2C%20nina%20swali." target="_blank" rel="noopener"><span class="sw">Uliza</span><span class="en">Ask</span></a></div>
-<section class="free" id="free" aria-label="Free film">
-<div class="fl"><div class="ft" id="ft1"><img src="free-sprite-fright.jpg" alt="Sprite Fright" loading="lazy"><i><b>▶</b></i></div><div class="cr">© Blender Foundation | studio.blender.org · CC BY 4.0</div></div>
-<div class="fb">
-<div class="tag"><span class="sw">Filamu ya Bure</span><span class="en">Free Film</span></div>
+<button type="button" class="fr-row" id="fr-row" aria-label="Sprite Fright free film">
+<span class="fr-th"><img src="free-sprite-fright.jpg" alt="" loading="lazy"><i><b>▶</b></i></span>
+<span class="fr-tx"><span class="fr-tag"><span class="sw">Filamu ya Bure</span><span class="en">Free Film</span></span><strong>Sprite Fright</strong><span class="fr-hint"><span class="sw">Gusa kutazama au kupakua</span><span class="en">Tap to watch or download</span></span></span>
+<span class="fr-ch">›</span></button>
+<div class="fr-ov" id="fr-ov"><div class="fr-sh" role="dialog" aria-modal="true" aria-label="Sprite Fright">
+<div class="fr-pl" id="fr-pl"><img src="free-sprite-fright.jpg" alt=""><i><b>▶</b></i></div>
 <h3>Sprite Fright</h3>
-<div class="mt"><span class="sw">Katuni ya vichekesho vya kutisha · Dakika 10 · PG</span><span class="en">Horror-comedy cartoon · 10 min · PG</span></div>
-<div class="bt"><button type="button" class="w" id="fw">▶ <span class="sw">Tazama Bure</span><span class="en">Watch Free</span></button><a class="d" id="fd" href="Sprite-Fright-2021.mp4" download="Sprite-Fright-2021.mp4">⬇ <span class="sw">Pakua · MB 61</span><span class="en">Download · 61 MB</span></a></div>
-</div></section>
-<div class="fo" id="fo"><div class="sh" role="dialog" aria-modal="true" aria-label="Sprite Fright">
-<div class="pl" id="fpl"><img src="free-sprite-fright.jpg" alt=""><i><b>▶</b></i></div>
-<h3>Sprite Fright <small style="font-weight:600;color:var(--mu)">· <span class="sw">Dakika 10</span><span class="en">10 min</span></small></h3>
-<div class="mt" style="font-size:12px;color:var(--mu)"><span class="sw">Filamu ya bure ya wazi kutoka Blender Studio. Unaweza kuitazama na kuipakua bila malipo.</span><span class="en">A free open film from Blender Studio. You can watch and download it at no charge.</span></div>
-<div class="yl"><span class="sw">Haifunguki? </span><span class="en">Not loading? </span><a href="https://www.youtube.com/watch?v=_cMxraX_5RE" target="_blank" rel="noopener"><span class="sw">Fungua YouTube</span><span class="en">Open on YouTube</span></a></div>
-<div class="row"><a class="w" id="fd2" href="Sprite-Fright-2021.mp4" download="Sprite-Fright-2021.mp4" style="flex:1;text-align:center;text-decoration:none;font:800 14px/1 system-ui,sans-serif;padding:12px;border-radius:12px;background:var(--am);color:var(--amtx)">⬇ <span class="sw">Pakua · MB 61</span><span class="en">Download · 61 MB</span></a><button type="button" class="cl" id="fc"><span class="sw">Funga</span><span class="en">Close</span></button></div>
-<div class="cr" style="font-size:10px;color:var(--mu)">© Blender Foundation | studio.blender.org · CC BY 4.0 (creativecommons.org/licenses/by/4.0)</div>
+<div class="fr-mt"><span class="sw">Katuni ya vichekesho vya kutisha · Dakika 10 · PG</span><span class="en">Horror-comedy cartoon · 10 min · PG</span></div>
+<div class="fr-mt"><span class="sw">Filamu ya bure ya wazi kutoka Blender Studio. Unaweza kuitazama na kuipakua bila malipo.</span><span class="en">A free open film from Blender Studio. You can watch and download it at no charge.</span></div>
+<div class="fr-yl"><span class="sw">Haifunguki? </span><span class="en">Not loading? </span><a href="https://www.youtube.com/watch?v=_cMxraX_5RE" target="_blank" rel="noopener"><span class="sw">Fungua YouTube</span><span class="en">Open on YouTube</span></a></div>
+<div class="fr-bt"><a id="fr-dl" href="Sprite-Fright-2021.mp4" download="Sprite-Fright-2021.mp4">⬇ <span class="sw">Pakua · MB 61</span><span class="en">Download · 61 MB</span></a><button type="button" id="fr-x"><span class="sw">Funga</span><span class="en">Close</span></button></div>
+<div class="fr-cr">© Blender Foundation | studio.blender.org · CC BY 4.0 (creativecommons.org/licenses/by/4.0)</div>
 </div></div>
 <script>(function(){
 function ign(){try{return localStorage.getItem('apx_ignore')==='1'||/(^|; )apx_ignore=1/.test(document.cookie)}catch(e){return false}}
 function log(l){if(ign())return;try{fetch('https://pqzjfqyqvbtgoaqkorup.supabase.co/rest/v1/stat_events',{method:'POST',headers:{apikey:'sb_publishable_lTJvAwVOETgnRlwsRXHoLg_4_NeOSTA',Authorization:'Bearer sb_publishable_lTJvAwVOETgnRlwsRXHoLg_4_NeOSTA','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({site:'flashback',kind:'free',title_id:null,label:l}),keepalive:true}).catch(function(){})}catch(e){}}
-var fo=document.getElementById('fo'),pl=document.getElementById('fpl'),poster=pl.innerHTML;
-function open(){fo.classList.add('on');log('sprite-watch');pl.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/_cMxraX_5RE?rel=0&playsinline=1&autoplay=1" title="Sprite Fright" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'}
-function close(){fo.classList.remove('on');pl.innerHTML=poster}
-document.getElementById('fw').addEventListener('click',open);document.getElementById('ft1').addEventListener('click',open);document.getElementById('fc').addEventListener('click',close);
-fo.addEventListener('click',function(e){if(e.target===fo)close()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fo.classList.contains('on'))close()});
-document.getElementById('fd').addEventListener('click',function(){log('sprite-download')});document.getElementById('fd2').addEventListener('click',function(){log('sprite-download')});
+var ov=document.getElementById('fr-ov'),pl=document.getElementById('fr-pl'),poster=pl.innerHTML;
+function openS(){ov.classList.add('on');log('sprite-open')}
+function play(){if(pl.querySelector('iframe'))return;log('sprite-watch');pl.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/_cMxraX_5RE?rel=0&playsinline=1&autoplay=1" title="Sprite Fright" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'}
+function closeS(){ov.classList.remove('on');pl.innerHTML=poster}
+document.getElementById('fr-row').addEventListener('click',openS);pl.addEventListener('click',play);document.getElementById('fr-x').addEventListener('click',closeS);
+ov.addEventListener('click',function(e){if(e.target===ov)closeS()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))closeS()});
+document.getElementById('fr-dl').addEventListener('click',function(){log('sprite-download')});
 })();</script>
+
 
 <div class="app">
   <aside class="side" id="side"></aside>
