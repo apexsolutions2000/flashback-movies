@@ -39,6 +39,7 @@ h1{font-size:20px;margin:4px 0 12px}h1 b{color:#1f6fd1}
 .sv{display:flex;gap:8px}.sv div{flex:1;border-radius:10px;padding:8px 10px;min-width:0}.sv small{display:block;font-size:11.5px;font-weight:700;line-height:1.25}.sv b{font-size:22px;line-height:1.2}
 .sg{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.sg div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--l);font-size:14px}.sg div:nth-child(-n+2){border-top:0}.sg span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sg b{color:var(--tx)}
 .sk{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.4}
+.sv button{flex:1;border:0;border-radius:10px;padding:8px 10px;min-width:0;text-align:left;font:inherit;cursor:pointer}.sv em{display:block;font-style:normal;font-size:11.5px;font-weight:700;margin-top:2px}.sp2{border:2px solid;border-radius:12px;padding:0 12px;margin-top:10px}.ph{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:4px 0 2px}
 </style></head><body>
 <h1>Apex <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
 <script>
@@ -73,6 +74,12 @@ function secSvc(l){return SEC[l]?SEC[l][1]:-1}
 var VAL={'whatsapp':'WhatsApp button tap','phone menu':'Phone share menu','copy link':'Copy link tap','en':'English','sw':'Swahili','swa':'Swahili movies','kids':'Kids','all':'All','movies':'English','series':'Series'};
 function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
 function mapRows(rows,ren){var m={},o=[];rows.forEach(function(r){var l=ren?ren(r.label):r.label;if(m[l]){m[l].n+=r.n||0;m[l].p+=r.p||0;m[l].a+=r.a||0}else{m[l]={label:l,n:r.n||0,p:r.p||0,a:r.a||0};o.push(m[l])}});return o}
+var GI={house:0,review:1,cost:2},ALT={'Maji na Umeme':['Services','Water & Power']};
+/* label may carry a service suffix ("Name|house"); returns [English name, raw name, service index or -1] */
+function pSplit(l){var q=String(l).split('|'),n=q[0],k=q[1]!=null&&GI[q[1]]!=null?GI[q[1]]:secSvc(n);var e=(q[1]!=null&&ALT[n]&&k>=0)?ALT[n][k]:secName(n);return [e,n,k]}
+function prodRows(){var m={},o=[];D.events.forEach(function(x){if(x.site!=='apex'||x.kind!=='product')return;var q=pSplit(x.label),key=q[0]+'|'+q[2];
+ if(!m[key]){m[key]={label:q[0],k:q[2],n:0,p:0,a:0};o.push(m[key])}m[key].n+=x.n||0;m[key].p+=x.p||0;m[key].a+=x.a||0});
+ o=o.filter(function(r){return rng==='all'?r.a>0:r.n>0});return o.sort(function(a,b){return cnt(b)-cnt(a)})}
 function listFor(kind){
  var rows;
  if(kind==='add')rows=(D.top_titles||[]).map(function(r){return {label:r.name,n:r.n,p:r.p,a:r.a}});
@@ -81,7 +88,7 @@ function listFor(kind){
  var ren=null;
  if(kind==='shared'||kind==='lang'||kind==='tab')ren=function(l){return VAL[l]||cap(l)};
  else if(cur==='apex'&&kind==='service')ren=function(l){return EN[l]||l};
- else if(cur==='apex'&&kind==='product')ren=secName;
+ else if(cur==='apex'&&kind==='product')ren=function(l){var q=pSplit(l);return q[2]>=0?q[0]+' ('+SV[q[2]][0]+')':q[0]};
  if(ren||kind==='trl')rows=mapRows(rows,ren||function(l){return l});
  rows=rows.filter(function(r){return rng==='all'?r.a>0:r.n>0});
  return rows.sort(function(a,b){return (rng==='all'?b.a-a.a:b.n-a.n)||b.a-a.a});
@@ -163,19 +170,21 @@ function draw(){
  var dlb=el('button','dl','⬇ Download Excel · '+(SITES.filter(function(x){return x[0]===cur})[0][1]));dlb.type='button';dlb.onclick=function(){xl(S)};o.appendChild(dlb);
  o.appendChild(el('div','note','Anonymous counts only · one visit per browser session'));
 }
+var openSv=-2;
 function apexSv(o){
- var sv=listFor('service'),sc=listFor('product'),n=[0,0,0],tot=0,i;
+ var sv=listFor('service'),sc=prodRows(),n=[0,0,0],tot=0,i,sn=[0,0,0],un=[];
  sv.forEach(function(r){for(i=0;i<3;i++)if(SV[i][0]===r.label)n[i]+=cnt(r);tot+=cnt(r)});
+ var by=[[],[],[]];sc.forEach(function(r){var k=r.k;if(k<0)un.push(r);else{by[k].push(r);sn[k]+=cnt(r)}});
+ if(openSv===-2){var m=-1;for(i=0;i<3;i++)if(sn[i]>m){m=sn[i];openSv=i}}
  var b=el('div','box'),h=el('h3',null,'Services Opened');h.appendChild(el('span',null,f(tot)));b.appendChild(h);
- var d=el('div','sv');SV.forEach(function(v,k){var c=el('div');c.style.background=v[3];var sm=el('small',null,v[0]);sm.style.color=v[2];c.appendChild(sm);var bb=el('b',null,f(n[k]));bb.style.color=v[2];c.appendChild(bb);d.appendChild(c)});
- b.appendChild(d);o.appendChild(b);
- if(!sc.length)return;
- var t2=sc.reduce(function(s,r){return s+cnt(r)},0),b2=el('div','box'),h2=el('h3',null,'Sections Opened');h2.appendChild(el('span',null,f(t2)));b2.appendChild(h2);
- var g=el('div','sg'),amb=false;
- sc.forEach(function(r){var k=secSvc(r.label),c=el('div'),sp=el('span',null,r.label);sp.style.color=k>=0?SV[k][2]:NEUT[0];if(k<0&&r.label.indexOf('Water')===0)amb=true;c.appendChild(sp);c.appendChild(el('b',null,f(cnt(r))));g.appendChild(c)});
- b2.appendChild(g);
- if(amb)b2.appendChild(el('div','sk','Grey: Water & Electric is in both House Drawings and Drawings Review, so it cannot be told apart.'));
- o.appendChild(b2)}
+ var d=el('div','sv');SV.forEach(function(v,k){var c=el('button',k===openSv?'on':'');c.type='button';c.style.background=v[3];if(k===openSv)c.style.boxShadow='inset 0 0 0 2px '+v[1];var sm=el('small',null,v[0]);sm.style.color=v[2];c.appendChild(sm);var bb=el('b',null,f(n[k]));bb.style.color=v[2];c.appendChild(bb);var t=el('em',null,'Sections '+f(sn[k])+(k===openSv?' ▴':' ▾'));t.style.color=v[2];c.appendChild(t);c.onclick=function(){openSv=(openSv===k?-1:k);draw()};d.appendChild(c)});
+ b.appendChild(d);
+ if(openSv>=0){var v=SV[openSv],rs=by[openSv],pn=el('div','sp2');pn.style.borderColor=v[1];
+  if(!rs.length)pn.appendChild(el('div','sk','No sections opened in this period.'));
+  else{var g=el('div','sg');rs.forEach(function(r){var c=el('div'),sp=el('span',null,r.label);sp.style.color=v[2];c.appendChild(sp);c.appendChild(el('b',null,f(cnt(r))));g.appendChild(c)});pn.appendChild(g)}
+  b.appendChild(pn)}
+ if(un.length){var ug=el('div','sk',null);ug.textContent='Not linked to a service (recorded before 18 Dec): '+un.map(function(r){return r.label+' '+f(cnt(r))}).join(' · ');b.appendChild(ug)}
+ o.appendChild(b)}
 function go(){var o=document.getElementById('o');
  fetch(SB+'/rest/v1/rpc/owner_stats2',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code,p_range:rng})})
  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;D.events=D.events||[];o.classList.remove('ld');draw()}).catch(function(){o.classList.remove('ld');o.textContent=D?'Could not refresh. Check your internet and try again.':'Access denied or stats not set up.'})}
