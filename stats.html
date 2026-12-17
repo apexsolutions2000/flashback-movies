@@ -36,10 +36,10 @@ h1{font-size:20px;margin:4px 0 12px}h1 b{color:#1f6fd1}
 .lk{padding:6px 0;border-top:1px solid var(--l);font-size:13px;display:flex;justify-content:space-between;gap:8px}.lk:first-of-type{border-top:0}.lk span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lk b{white-space:nowrap}
 .nb{font-size:11.5px;color:var(--mu);margin:6px 2px 0;line-height:1.4}
 .ld{opacity:.55;pointer-events:none}
-.sv{display:flex;gap:8px}.sv div{flex:1;border-radius:10px;padding:8px 10px;min-width:0}.sv small{display:block;font-size:11.5px;font-weight:700;line-height:1.25}.sv b{font-size:22px;line-height:1.2}
 .sg{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.sg div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--l);font-size:14px}.sg div:nth-child(-n+2){border-top:0}.sg span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sg b{color:var(--tx)}
 .sk{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.4}
-.sv button{flex:1;border:0;border-radius:10px;padding:8px 10px;min-width:0;text-align:left;font:inherit;cursor:pointer}.sv em{display:block;font-style:normal;font-size:11.5px;font-weight:700;margin-top:2px}.sp2{border:2px solid;border-radius:12px;padding:0 12px;margin-top:10px}.ph{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:4px 0 2px}
+.sv{display:flex;gap:8px;align-items:stretch}.sv button{flex:1;border:0;border-radius:10px;padding:9px 10px;min-width:0;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column}.sv small{font-size:11.5px;font-weight:700;line-height:1.25;min-height:29px}.sv .big{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.sv .big b{font-size:24px;line-height:1.1}.sv .big i{font-style:normal;font-size:13px}
+.pn{border:2px solid;border-radius:12px;margin-top:10px;overflow:hidden}.pt{padding:9px 12px;font-weight:700;font-size:13.5px}.pc{padding:12px;display:flex;flex-wrap:wrap;gap:8px}.pc span{border-radius:20px;padding:6px 6px 6px 12px;font-size:13.5px;font-weight:700;display:flex;gap:8px;align-items:center}.pc b{background:#fff;border-radius:12px;padding:1px 8px;font-size:13px}
 </style></head><body>
 <h1>Apex <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
 <script>
@@ -177,13 +177,19 @@ function apexSv(o){
  var by=[[],[],[]];sc.forEach(function(r){var k=r.k;if(k<0)un.push(r);else{by[k].push(r);sn[k]+=cnt(r)}});
  if(openSv===-2){var m=-1;for(i=0;i<3;i++)if(sn[i]>m){m=sn[i];openSv=i}}
  var b=el('div','box'),h=el('h3',null,'Services Opened');h.appendChild(el('span',null,f(tot)));b.appendChild(h);
- var d=el('div','sv');SV.forEach(function(v,k){var c=el('button',k===openSv?'on':'');c.type='button';c.style.background=v[3];if(k===openSv)c.style.boxShadow='inset 0 0 0 2px '+v[1];var sm=el('small',null,v[0]);sm.style.color=v[2];c.appendChild(sm);var bb=el('b',null,f(n[k]));bb.style.color=v[2];c.appendChild(bb);var t=el('em',null,'Sections '+f(sn[k])+(k===openSv?' ▴':' ▾'));t.style.color=v[2];c.appendChild(t);c.onclick=function(){openSv=(openSv===k?-1:k);draw()};d.appendChild(c)});
+ var d=el('div','sv');SV.forEach(function(v,k){var c=el('button',k===openSv?'on':'');c.type='button';c.style.background=v[3];if(k===openSv)c.style.boxShadow='inset 0 0 0 2px '+v[1];
+  var sm=el('small',null,v[0]);sm.style.color=v[2];c.appendChild(sm);
+  var bg=el('div','big');bg.style.color=v[2];bg.appendChild(el('b',null,f(n[k])));bg.appendChild(el('i',null,k===openSv?'\u25B4':'\u25BE'));c.appendChild(bg);
+  c.onclick=function(){openSv=(openSv===k?-1:k);draw()};d.appendChild(c)});
  b.appendChild(d);
- if(openSv>=0){var v=SV[openSv],rs=by[openSv],pn=el('div','sp2');pn.style.borderColor=v[1];
-  if(!rs.length)pn.appendChild(el('div','sk','No sections opened in this period.'));
-  else{var g=el('div','sg');rs.forEach(function(r){var c=el('div'),sp=el('span',null,r.label);sp.style.color=v[2];c.appendChild(sp);c.appendChild(el('b',null,f(cnt(r))));g.appendChild(c)});pn.appendChild(g)}
-  b.appendChild(pn)}
- if(un.length){var ug=el('div','sk',null);ug.textContent='Not linked to a service (recorded before 18 Dec): '+un.map(function(r){return r.label+' '+f(cnt(r))}).join(' · ');b.appendChild(ug)}
+ if(openSv>=0){var v=SV[openSv],rs=by[openSv],pn=el('div','pn');pn.style.borderColor=v[1];
+  var pt=el('div','pt',v[0]+' Sections');pt.style.background=v[3];pt.style.color=v[2];pn.appendChild(pt);
+  var pc=el('div','pc');
+  if(!rs.length)pc.appendChild(el('div','sk','No sections opened in this period.'));
+  else rs.forEach(function(r){var c=el('span',null,r.label);c.style.background=v[3];c.style.color=v[2];c.appendChild(el('b',null,f(cnt(r))+' Taps'));pc.appendChild(c)});
+  pn.appendChild(pc);b.appendChild(pn)}
+ b.appendChild(el('div','sk','Counts are taps. One visit can tap several sections.'));
+ if(un.length){var ug=el('div','sk');ug.textContent='Not linked to a service (before 18 Dec): '+un.map(function(r){return r.label+' '+f(cnt(r))}).join(' \u00B7 ');b.appendChild(ug)}
  o.appendChild(b)}
 function go(){var o=document.getElementById('o');
  fetch(SB+'/rest/v1/rpc/owner_stats2',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code,p_range:rng})})
