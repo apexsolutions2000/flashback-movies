@@ -430,12 +430,11 @@ var tt;function toast(m){var e=$('toast');e.textContent=m;e.classList.add('show'
 /* ---------- Controls ---------- */
 function typeSeg(){
   var box=el('div','seg');
-  [['kids','kids'],['swa','swa'],['Movie','movies'],['Series','series'],['all','all']].forEach(function(d){
-    var b=el('button',f.type===d[0]?'on':'',t(d[1]));b.type='button';if(f.type===d[0])box._on=b;
+  [['all','all'],['Movie','movies'],['Series','series'],['swa','swa'],['kids','kids']].forEach(function(d){
+    var b=el('button',f.type===d[0]?'on':'',t(d[1]));b.type='button';
     b.addEventListener('click',function(){f.type=d[0];logStat('tab',null,d[1]);buildControls();render(true)});
     box.appendChild(b);
   });
-  setTimeout(function(){var b=box._on;if(b&&box.scrollWidth>box.clientWidth)box.scrollLeft=b.offsetLeft-(box.clientWidth-b.offsetWidth)/2},0);
   return box;
 }
 var lastQ='';
