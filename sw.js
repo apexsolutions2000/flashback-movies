@@ -1,6 +1,6 @@
 /* FlashBack Movies: keeps small posters on the phone so they download only once.
    If posters are replaced under the same file names, change v1 to v2 below. */
-var C='fb-thumbs-v1',D='fb-data-v1';
+var C='fb-thumbs-v2',D='fb-data-v1';
 self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){
