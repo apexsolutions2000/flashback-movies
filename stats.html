@@ -118,15 +118,6 @@ function draw(){
  var bx=el('div','box');var h=el('h3',null,'Visits per day');bx.appendChild(h);
  var ch=el('div','ch'),dl=S.daily||[],dr=S.daily_r||[],mx=Math.max.apply(null,dl.concat([1]));dl.forEach(function(n,i){var b=el('div');b.style.height=Math.max(2,n/mx*100)+'%';b.title=n+' visits'+(dr[i]?' · '+dr[i]+' real':'');ch.appendChild(b)});bx.appendChild(ch);
  var ax=el('div','ax');ax.appendChild(el('span',null,dl.length+' days ago'));ax.appendChild(el('span',null,'Today'));bx.appendChild(ax);o.appendChild(bx);
- var base=S.vis,bl='Visits';
- var cb=el('div','box');var ch3=el('h3',null,'Conversion');ch3.appendChild(el('span',null,(RANGES.filter(function(x){return x[0]===rng})[0][1]).toLowerCase()));cb.appendChild(ch3);
- var cv=el('div','cv');[[bl,base,''],['Opened an item',S.opened,pc(S.opened,base)+'%']].forEach(function(c){var d=el('div');d.appendChild(el('small',null,c[0]));d.appendChild(el('b',null,f(c[1])));if(c[2])d.appendChild(el('i',null,c[2]));cv.appendChild(d)});cb.appendChild(cv);o.appendChild(cb);
- srBox(o,'Where visitors came from','visits',S.srcs||[],'Collecting – starts from 17 Dec as visitors arrive.');
- var tg=el('div','box');var th=el('h3',null,'Ad and link tags');th.appendChild(el('span',null,'top 8'));tg.appendChild(th);
- if(!(S.tags||[]).length)tg.appendChild(el('div','nb','Add a tag to any ad link, e.g. ?src=fb-video-kusah, and it shows here with its visits and actions.'));
- (S.tags||[]).forEach(function(r){var w=el('div','lk');w.appendChild(el('span',null,'?src='+r.tag));w.appendChild(el('b',null,f(r.v)+' visits · '+f(r.a)+' actions'));tg.appendChild(w)});o.appendChild(tg);
- var dv=el('div','box');var dh=el('h3',null,'Devices');dh.appendChild(el('span',null,'visits'));dv.appendChild(dh);var dt=(S.devs||[]).reduce(function(s,r){return s+r.n},0);
- if(!dt)dv.appendChild(el('div','nb','Collecting – starts from 17 Dec.'));else{var sp=el('div','sp');S.devs.forEach(function(r){var d=el('div');d.appendChild(el('small',null,cap(r.label)));d.appendChild(el('b',null,pc(r.n,dt)+'%'));sp.appendChild(d)});dv.appendChild(sp)}o.appendChild(dv);
  best(S,o);
  PLAN[cur].forEach(function(p){
   var rows=listFor(p[0]);if(!rows.length)return;
