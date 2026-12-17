@@ -36,6 +36,9 @@ h1{font-size:20px;margin:4px 0 12px}h1 b{color:#1f6fd1}
 .lk{padding:6px 0;border-top:1px solid var(--l);font-size:13px;display:flex;justify-content:space-between;gap:8px}.lk:first-of-type{border-top:0}.lk span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lk b{white-space:nowrap}
 .nb{font-size:11.5px;color:var(--mu);margin:6px 2px 0;line-height:1.4}
 .ld{opacity:.55;pointer-events:none}
+.sv{display:flex;gap:8px}.sv div{flex:1;border-radius:10px;padding:8px 10px;min-width:0}.sv small{display:block;font-size:11.5px;font-weight:700;line-height:1.25}.sv b{font-size:22px;line-height:1.2}
+.sg{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.sg div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--l);font-size:14px}.sg div:nth-child(-n+2){border-top:0}.sg span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sg b{color:var(--tx)}
+.sk{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.4}
 </style></head><body>
 <h1>Apex <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
 <script>
@@ -48,13 +51,25 @@ var VS={today:'vs yesterday','7':'vs last week','30':'vs previous 30 days'};
 var PLAN={
  flashback:[['open','Titles Opened',8],['add','Titles Requested',8],['nofind','Searches With No Results',8],['search','Popular Searches',6],['trl','Trailers Watched',6],['sent','Request List WhatsApp Taps','count'],['lang','Language',0],['tab','Tabs Used',0]],
  elimu:[['open','Subjects Opened',8],['order','Order Button Taps',8],['free','Free Copy Download Taps',5],['shared','Shared Via',0],['share','Share Button Taps','count']],
- apex:[['service','Services Opened',6],['product','Products Opened',8],['wasend','WhatsApp Button Taps','count'],['lang','Language',0],['shared','Shared Via',0],['share','Share Button Taps','count']]
+ apex:[['service','Services Opened',6],['product','Sections Opened',0],['wasend','WhatsApp Button Taps','count'],['lang','Language',0],['shared','Shared Via',0],['share','Share Button Taps','count']]
 };
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function f(n){return (+n||0).toLocaleString('en-US')}
 function pc(a,b){return b?Math.min(100,Math.round(a/b*100)):0}
 function delta(a,b){if(rng==='all')return null;if(!b)return a?['New','up']:['–','fl'];var p=Math.round((a-b)/b*100);return [(p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'% '+VS[rng],p>0?'up':p<0?'dn':'fl']}
-var EN={'Ukaguzi wa Michoro':'Drawings Review','Makadirio ya Gharama':'Cost Estimates','Michoro ya Nyumba':'House Drawings','Upimaji':'Plot Layout','Mpangilio wa Kiwanja':'Plot Layout','Maji na Umeme':'Water and Electric'};
+var EN={'Ukaguzi wa Michoro':'Drawings Review','Makadirio ya Gharama':'Cost Estimates','Michoro ya Nyumba':'House Drawings'};
+/* service colours: [name, tile colour, text colour, tint] */
+var SV=[['House Drawings','#16a36e','#0d7a52','#e6f6ef'],['Drawings Review','#7c4dff','#5b34d6','#efeaff'],['Cost Estimates','#f57c00','#b85900','#fff0de']];
+var NEUT=['#6e7482','#5b6b86'];
+/* section name (Swahili or English, as recorded) -> [English name, service index]; -1 = recorded in more than one service */
+var SEC={};
+(function(){var a=[[0,[['Mpangilio wa Kiwanja','Setting-Out'],['Upimaji','Setting-Out'],['Msingi','Foundation'],['Mionekano','Elevations'],['Paa','Roof'],['Useremala','Carpentry'],['Kazi za Nje','External Works'],['Nyaraka','Documents'],['Setting-Out'],['Foundation'],['Elevations'],['Roof'],['Services'],['Carpentry'],['External Works'],['Documents']]],
+ [1,[['Kanuni','Rules'],['Ukubwa','Sizes'],['Mwanga na Hewa','Light & Air'],['Mpangilio','Layout'],['Unyevu','Damp'],['Septic na Soak Pit','Septic & Soak Pit'],['Vipimo','Dimensions'],['Usalama','Security'],['Rules'],['Sizes'],['Light & Air'],['Layout'],['Damp'],['Septic & Soak Pit'],['Dimensions'],['Water & Power'],['Security']]],
+ [2,[['Gharama','Cost'],['Vifaa na Ufundi','Materials & Labour'],['Manunuzi','Shopping'],['Bei','Prices'],['Muda','Duration'],['Kupunguza Gharama','Cost Savings'],['Cost'],['Materials & Labour'],['Shopping'],['Prices'],['Duration'],['Cost Savings']]]];
+ a.forEach(function(g){g[1].forEach(function(r){SEC[r[0]]=[r[1]||r[0],g[0]]})});
+ SEC['Maji na Umeme']=['Water & Electric',-1]})();
+function secName(l){return SEC[l]?SEC[l][0]:l}
+function secSvc(l){return SEC[l]?SEC[l][1]:-1}
 var VAL={'whatsapp':'WhatsApp button tap','phone menu':'Phone share menu','copy link':'Copy link tap','en':'English','sw':'Swahili','swa':'Swahili movies','kids':'Kids','all':'All','movies':'English','series':'Series'};
 function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
 function mapRows(rows,ren){var m={},o=[];rows.forEach(function(r){var l=ren?ren(r.label):r.label;if(m[l]){m[l].n+=r.n||0;m[l].p+=r.p||0;m[l].a+=r.a||0}else{m[l]={label:l,n:r.n||0,p:r.p||0,a:r.a||0};o.push(m[l])}});return o}
@@ -65,7 +80,8 @@ function listFor(kind){
  else rows=D.events.filter(function(x){return x.site===cur&&x.kind===kind}).map(function(r){return {label:r.label,n:r.n,p:r.p,a:r.a}});
  var ren=null;
  if(kind==='shared'||kind==='lang'||kind==='tab')ren=function(l){return VAL[l]||cap(l)};
- else if(cur==='apex'&&(kind==='service'||kind==='product'))ren=function(l){return EN[l]||l};
+ else if(cur==='apex'&&kind==='service')ren=function(l){return EN[l]||l};
+ else if(cur==='apex'&&kind==='product')ren=secName;
  if(ren||kind==='trl')rows=mapRows(rows,ren||function(l){return l});
  rows=rows.filter(function(r){return rng==='all'?r.a>0:r.n>0});
  return rows.sort(function(a,b){return (rng==='all'?b.a-a.a:b.n-a.n)||b.a-a.a});
@@ -127,6 +143,8 @@ function draw(){
  var ax=el('div','ax');ax.appendChild(el('span',null,dl.length+' days ago'));ax.appendChild(el('span',null,'Today'));bx.appendChild(ax);o.appendChild(bx);
  best(S,o);
  PLAN[cur].forEach(function(p){
+  if(cur==='apex'&&p[0]==='service'){apexSv(o);return}
+  if(cur==='apex'&&p[0]==='product')return;
   var rows=listFor(p[0]);if(!rows.length)return;
   var tot=rows.reduce(function(s,r){return s+cnt(r)},0);
   if(p[2]==='count'){var b0=el('div','box');var pl=el('div','pill');pl.appendChild(el('span',null,p[1]));pl.appendChild(el('b',null,f(tot)));b0.appendChild(pl);o.appendChild(b0);return}
@@ -145,6 +163,19 @@ function draw(){
  var dlb=el('button','dl','⬇ Download Excel · '+(SITES.filter(function(x){return x[0]===cur})[0][1]));dlb.type='button';dlb.onclick=function(){xl(S)};o.appendChild(dlb);
  o.appendChild(el('div','note','Anonymous counts only · one visit per browser session'));
 }
+function apexSv(o){
+ var sv=listFor('service'),sc=listFor('product'),n=[0,0,0],tot=0,i;
+ sv.forEach(function(r){for(i=0;i<3;i++)if(SV[i][0]===r.label)n[i]+=cnt(r);tot+=cnt(r)});
+ var b=el('div','box'),h=el('h3',null,'Services Opened');h.appendChild(el('span',null,f(tot)));b.appendChild(h);
+ var d=el('div','sv');SV.forEach(function(v,k){var c=el('div');c.style.background=v[3];var sm=el('small',null,v[0]);sm.style.color=v[2];c.appendChild(sm);var bb=el('b',null,f(n[k]));bb.style.color=v[2];c.appendChild(bb);d.appendChild(c)});
+ b.appendChild(d);o.appendChild(b);
+ if(!sc.length)return;
+ var t2=sc.reduce(function(s,r){return s+cnt(r)},0),b2=el('div','box'),h2=el('h3',null,'Sections Opened');h2.appendChild(el('span',null,f(t2)));b2.appendChild(h2);
+ var g=el('div','sg'),amb=false;
+ sc.forEach(function(r){var k=secSvc(r.label),c=el('div'),sp=el('span',null,r.label);sp.style.color=k>=0?SV[k][2]:NEUT[0];if(k<0&&r.label.indexOf('Water')===0)amb=true;c.appendChild(sp);c.appendChild(el('b',null,f(cnt(r))));g.appendChild(c)});
+ b2.appendChild(g);
+ if(amb)b2.appendChild(el('div','sk','Grey: Water & Electric is in both House Drawings and Drawings Review, so it cannot be told apart.'));
+ o.appendChild(b2)}
 function go(){var o=document.getElementById('o');
  fetch(SB+'/rest/v1/rpc/owner_stats2',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code,p_range:rng})})
  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;D.events=D.events||[];o.classList.remove('ld');draw()}).catch(function(){o.classList.remove('ld');o.textContent=D?'Could not refresh. Check your internet and try again.':'Access denied or stats not set up.'})}
