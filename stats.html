@@ -153,7 +153,7 @@ function draw(){
  best(S,o);
  PLAN[cur].forEach(function(p){
   if(cur==='apex'&&p[0]==='service'){apexSv(o);return}
-  if(cur==='apex'&&p[0]==='product')return;
+  if(cur==='apex'&&(p[0]==='product'||p[0]==='wasend'||p[0]==='shared'||p[0]==='share'))return;
   var rows=listFor(p[0]);if(!rows.length)return;
   var tot=rows.reduce(function(s,r){return s+cnt(r)},0);
   if(p[2]==='count'){var b0=el('div','box');var pl=el('div','pill');pl.appendChild(el('span',null,p[1]));pl.appendChild(el('b',null,f(tot)));b0.appendChild(pl);o.appendChild(b0);return}
