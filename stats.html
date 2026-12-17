@@ -85,11 +85,11 @@ function loadX(cb){if(window.XLSX)return cb();var t=document.createElement('scri
 function ld(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
 function xl(S){loadX(function(){
  var wb=XLSX.utils.book_new(),nm=SITES.filter(function(x){return x[0]===cur})[0][1],rl=RANGES.filter(function(x){return x[0]===rng})[0][1];
- var sm=[['Site',nm],['Period',rl],['Visits',S.vis||0],['Real visitors (since '+D.real_from+')',S.real||0],['Visitors who took action',S.act||0],['Opened an item',S.opened||0],['WhatsApp taps',S.wa||0],['Bot visits hidden',S.bots||0],['Visits previous period',S.visp||0],['Visits all time',S.visa||0],['Exported',ld(new Date())]];
+ var sm=[['Site',nm],['Period',rl],['Visits',S.vis||0],['Engaged visits',S.act||0],['Opened an item',S.opened||0],['Orders',S.wa||0],['Visits previous period',S.visp||0],['Visits all time',S.visa||0],['Exported',ld(new Date())]];
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sm),'Summary');
- var dl=S.daily||[],dr=S.daily_r||[],t0=new Date();var dd=[['Date','Visits','Real visitors']];dl.forEach(function(n,i){var d=new Date(t0.getTime()-(dl.length-1-i)*864e5);dd.push([ld(d),n,dr[i]||0])});
+ var dl=S.daily||[],dr=S.daily_r||[],t0=new Date();var dd=[['Date','Visits']];dl.forEach(function(n,i){var d=new Date(t0.getTime()-(dl.length-1-i)*864e5);dd.push([ld(d),n])});
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dd),'Visits per day');
- var sv=[['Source','Visits']];(S.srcs||[]).forEach(function(r){sv.push([r.label,r.n])});sv.push([]);sv.push(['Link tag','Visits','Visitors who took action']);(S.tags||[]).forEach(function(r){sv.push([r.tag,r.v,r.a])});sv.push([]);sv.push(['Device','Visits']);(S.devs||[]).forEach(function(r){sv.push([cap(r.label),r.n])});
+ var sv=[['Source','Visits']];(S.srcs||[]).forEach(function(r){sv.push([r.label,r.n])});sv.push([]);sv.push(['Link tag','Visits','Engaged visits']);(S.tags||[]).forEach(function(r){sv.push([r.tag,r.v,r.a])});sv.push([]);sv.push(['Device','Visits']);(S.devs||[]).forEach(function(r){sv.push([cap(r.label),r.n])});
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sv),'Sources and devices');
  var bt=[['Weekday','Visits (last 30 days)']];(S.dow||[]).forEach(function(n,i){bt.push([DN[i],n])});bt.push([]);bt.push(['Hour','Visits (last 30 days)']);(S.hours||[]).forEach(function(n,i){bt.push([hl(i),n])});
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(bt),'Best times');
@@ -106,20 +106,21 @@ function draw(){
  var tb=el('div','tabs');SITES.forEach(function(s){var b=el('button',s[0]===cur?'on':'',s[1]);b.type='button';b.onclick=function(){cur=s[0];draw()};tb.appendChild(b)});o.appendChild(tb);
  var rg=el('div','rg');RANGES.forEach(function(r){var b=el('button',r[0]===rng?'on':'',r[1]);b.type='button';b.onclick=function(){if(rng===r[0])return;rng=r[0];o.classList.add('ld');go()};rg.appendChild(b)});o.appendChild(rg);
  var S=(D.sites||[]).filter(function(x){return x.site===cur})[0]||{vis:0,visp:0,visa:0,real:0,realp:0,act:0,actp:0,opened:0,wa:0,bots:0,daily:[],daily_r:[],srcs:[],devs:[],tags:[]};
- var cs=el('div','cards'),early=D.from<D.real_from;
- [['Visits',S.vis,delta(S.vis,S.visp)],['Real Visitors',S.real,delta(S.real,S.realp)],['Took Action',S.act,null]].forEach(function(c,i){var d=el('div','card');d.appendChild(el('small',null,c[0]));d.appendChild(el('b',null,f(c[1])));
-  if(i===1&&early&&!S.real){d.appendChild(el('i','fl','from 17 Dec'))}
-  else if(i===2){d.appendChild(el('i','fl',S.real?pc(S.act,S.real)+'% of real':''))}
-  else if(c[2]){d.appendChild(el('i',c[2][1],c[2][0]))}
+ var cs=el('div','cards');cs.style.gridTemplateColumns='1.15fr 1.15fr .9fr';
+ var shr=0;D.events.forEach(function(x){if(x.site===cur&&x.kind==='share')shr+=cnt(x)});
+ [['Visits',S.vis,delta(S.vis,S.visp)],['Engaged Visits',S.act,null]].forEach(function(c,i){var d=el('div','card');d.appendChild(el('small',null,c[0]));d.appendChild(el('b',null,f(c[1])));
+  if(i===1){d.appendChild(el('i','fl',pc(S.act,S.vis)+'% of visits'))}else if(c[2]){d.appendChild(el('i',c[2][1],c[2][0]))}
   cs.appendChild(d)});
+ var w=el('div','card');
+ w.appendChild(el('small',null,'Orders'));w.appendChild(el('b',null,f(S.wa)));
+ var sh=el('i','fl','Shared: '+f(shr));w.appendChild(sh);cs.appendChild(w);
  o.appendChild(cs);
- o.appendChild(el('div','nb','Real Visitors are people who touched or scrolled the page; bots and link previews are not counted. Counted from 17 Dec 2026'+(S.bots?' · '+f(S.bots)+' bot visits hidden':'')+'.'));
- var bx=el('div','box');var h=el('h3',null,'Visits per day');h.appendChild(el('span',null,'dark = real visitors'));bx.appendChild(h);
- var ch=el('div','ch'),dl=S.daily||[],dr=S.daily_r||[],mx=Math.max.apply(null,dl.concat([1]));dl.forEach(function(n,i){var b=el('div');b.style.height=Math.max(2,n/mx*100)+'%';b.title=n+' visits'+(dr[i]?' · '+dr[i]+' real':'');if(dr[i]&&n){var u=document.createElement('u');u.style.height=Math.min(100,dr[i]/n*100)+'%';b.appendChild(u)}ch.appendChild(b)});bx.appendChild(ch);
+ var bx=el('div','box');var h=el('h3',null,'Visits per day');bx.appendChild(h);
+ var ch=el('div','ch'),dl=S.daily||[],dr=S.daily_r||[],mx=Math.max.apply(null,dl.concat([1]));dl.forEach(function(n,i){var b=el('div');b.style.height=Math.max(2,n/mx*100)+'%';b.title=n+' visits'+(dr[i]?' · '+dr[i]+' real':'');ch.appendChild(b)});bx.appendChild(ch);
  var ax=el('div','ax');ax.appendChild(el('span',null,dl.length+' days ago'));ax.appendChild(el('span',null,'Today'));bx.appendChild(ax);o.appendChild(bx);
- var base=S.real?S.real:S.vis,bl=S.real?'Real visitors':'Visits';
+ var base=S.vis,bl='Visits';
  var cb=el('div','box');var ch3=el('h3',null,'Conversion');ch3.appendChild(el('span',null,(RANGES.filter(function(x){return x[0]===rng})[0][1]).toLowerCase()));cb.appendChild(ch3);
- var cv=el('div','cv');[[bl,base,''],['Opened an item',S.opened,pc(S.opened,base)+'%'],['WhatsApp tap',S.wa,pc(S.wa,base)+'%']].forEach(function(c){var d=el('div');d.appendChild(el('small',null,c[0]));d.appendChild(el('b',null,f(c[1])));if(c[2])d.appendChild(el('i',null,c[2]));cv.appendChild(d)});cb.appendChild(cv);o.appendChild(cb);
+ var cv=el('div','cv');[[bl,base,''],['Opened an item',S.opened,pc(S.opened,base)+'%']].forEach(function(c){var d=el('div');d.appendChild(el('small',null,c[0]));d.appendChild(el('b',null,f(c[1])));if(c[2])d.appendChild(el('i',null,c[2]));cv.appendChild(d)});cb.appendChild(cv);o.appendChild(cb);
  srBox(o,'Where visitors came from','visits',S.srcs||[],'Collecting – starts from 17 Dec as visitors arrive.');
  var tg=el('div','box');var th=el('h3',null,'Ad and link tags');th.appendChild(el('span',null,'top 8'));tg.appendChild(th);
  if(!(S.tags||[]).length)tg.appendChild(el('div','nb','Add a tag to any ad link, e.g. ?src=fb-video-kusah, and it shows here with its visits and actions.'));

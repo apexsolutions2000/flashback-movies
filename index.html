@@ -728,6 +728,7 @@ function runtime(x){
 }
 function shareUrl(id,sn){var base=SITE_URL||(location.origin+location.pathname);return base+'#t='+id+(sn?'&s='+sn:'')}
 function doShare(x,sn){
+  logStat('share',x.id,x.name);
   var url=shareUrl(x.id,sn),text=x.name+(x.type==='Movie'&&x.year?' ('+x.year+')':'')+(sn?' – '+t('season')+' '+sn:'')+' – FlashBack Movies';
   if(navigator.share){navigator.share({title:x.name,text:text,url:url}).catch(function(){});return}
   var done=function(){toast(t('copied'))};
