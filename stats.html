@@ -77,16 +77,16 @@ function mxi(a){var m=0;for(var i=1;i<a.length;i++)if(a[i]>a[m])m=i;return m}
 function best(S,o){var dw=S.dow||[],dd=S.dowd||[],hs=S.hours||[],td=S.tdays||0,MIN=7;
  var avd=dw.map(function(n,i){return dd[i]?n/dd[i]:0}),avh=hs.map(function(n){return td?n/td:0});
  var bx=el('div','box');var h=el('h3',null,'Best Times');h.appendChild(el('span',null,td?'30-day average · '+td+' day'+(td>1?'s':'')+' of data':''));bx.appendChild(h);
- var ready=td>=MIN;
+ var ready=td>0;
  var g=el('div','bt'),a=el('div'),b=el('div');a.appendChild(el('small',null,'Best day'));
  var bd=mxi(avd);a.appendChild(el('b',null,ready?DN[bd]:'Collecting…'));if(ready)a.appendChild(el('small',null,'about '+Math.round(avd[bd])+' visits'));
  b.appendChild(el('small',null,'Best hour'));var bh=mxi(avh);b.appendChild(el('b',null,ready?hl(bh)+' – '+hl((bh+1)%24):'Collecting…'));if(ready)b.appendChild(el('small',null,'about '+Math.round(avh[bh]*10)/10+' visits'));
  g.appendChild(a);g.appendChild(b);bx.appendChild(g);
- if(!ready){bx.appendChild(el('div','nb','Averages show after '+MIN+' days of data ('+td+' so far), so every weekday has been counted at least once.'))}
+ if(!ready){bx.appendChild(el('div','nb','No complete day of data yet.'))}
  else{
  var wk=el('div','wk'),dm=Math.max.apply(null,avd.concat([1]));avd.forEach(function(n,i){var d=el('div',i===bd?'pk':'');var bar=document.createElement('i');bar.style.height=Math.max(3,n/dm*44)+'px';d.appendChild(bar);d.appendChild(document.createTextNode(DS[i]));wk.appendChild(d)});bx.appendChild(wk);
  var hr=el('div','hr'),hm=Math.max.apply(null,avh.concat([0.001]));avh.forEach(function(n,i){var x=document.createElement('i');x.style.height=Math.max(2,n/hm*100)+'%';x.title=hl(i)+': '+(Math.round(n*10)/10)+' avg';if(i===bh)x.className='pk';hr.appendChild(x)});bx.appendChild(hr);
- bx.appendChild(el('div','nb','Average visits per weekday and per hour of the day.'))}
+ bx.appendChild(el('div','nb','Average visits per weekday and per hour. Weekdays not yet recorded show 0 until their first day of data.'))}
  o.appendChild(bx)}
 function loadX(cb){if(window.XLSX)return cb();var t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=cb;t.onerror=function(){alert('Could not load the Excel tool. Check your internet and try again.')};document.head.appendChild(t)}
 function ld(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
