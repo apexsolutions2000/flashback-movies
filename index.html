@@ -209,7 +209,7 @@ button{cursor:pointer}
 }
 @media(min-width:1280px){.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
 </style>
-<style>.intro{display:flex;justify-content:center;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--am) 14%,var(--bg2));border-bottom:1px solid var(--line)}.intro p{margin:0;font-size:14px;line-height:1.35;font-weight:700;text-align:center}.askrow{display:flex;justify-content:center;padding:8px 14px 0}.askrow a{background:#25D366;color:#fff;font-weight:800;padding:8px 16px;border-radius:12px;text-decoration:none;font-size:13px}</style><style>
+<style>.intro{display:flex;justify-content:center;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--am) 14%,var(--bg2));border-bottom:1px solid var(--line)}.stps{display:grid;grid-template-columns:1fr 1fr;gap:8px 6px;width:100%;max-width:420px}.stt{grid-column:1/-1;text-align:center;font-size:14px;font-weight:800}.stp{display:flex;align-items:center;gap:6px;min-width:0}.stp i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--tx);color:var(--bg);font:800 12px/20px Inter,sans-serif;text-align:center;font-style:normal}.stp b{flex:1;min-width:0;text-align:center;border-radius:10px;padding:7px 6px;font-size:12.5px;font-weight:800;line-height:1.15;border:1.5px solid var(--am);color:var(--am);background:transparent}.stp b.f{background:var(--am);color:var(--amtx)}.stp b.g{background:var(--wa);border-color:var(--wa);color:var(--watx)}.stp b.w{background:transparent;border-color:var(--wa);color:var(--wa)}.stp b.w:before{content:"➤ "}.intro p{margin:0;font-size:14px;line-height:1.35;font-weight:700;text-align:center}.askrow{display:flex;justify-content:center;padding:8px 14px 0}.askrow a{background:#25D366;color:#fff;font-weight:800;padding:8px 16px;border-radius:12px;text-decoration:none;font-size:13px}</style><style>
 html[lang=en] .sw,html[lang=sw] .en{display:none}
 </style></head>
 <body>
@@ -217,7 +217,7 @@ html[lang=en] .sw,html[lang=sw] .en{display:none}
   <div class="logo">FlashBack <b>Movies</b><small>by Apex Solutions</small></div>
   <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="sw">SW</button></div>
 </header>
-<div class="intro"><p><span class="sw">Gusa + Ongeza → Omba kwa WhatsApp → Pokea filamu zako</span><span class="en">Tap + Add → Request on WhatsApp → Receive your films</span></p></div><div class="askrow"><a href="https://wa.me/255626869909?text=Habari%20FlashBack%20Movies%2C%20nina%20swali." target="_blank" rel="noopener"><span class="sw">Una Swali? Uliza</span><span class="en">Have A Question? Ask</span></a></div>
+<div class="intro"><div class="stps"><div class="stt"><span class="sw">Hatua 4 Za Kupata Filamu</span><span class="en">4 Steps To Get Your Films</span></div><div class="stp"><i>1</i><b class=""><span class="sw">+ Ongeza</span><span class="en">+ Add</span></b></div><div class="stp"><i>2</i><b class="f"><span class="sw">Angalia Maombi</span><span class="en">View Requests</span></b></div><div class="stp"><i>3</i><b class="g"><span class="sw">Omba kwa WhatsApp</span><span class="en">Request on WhatsApp</span></b></div><div class="stp"><i>4</i><b class="w"><span class="sw">Tuma WhatsApp</span><span class="en">Send On WhatsApp</span></b></div></div></div><div class="askrow"><a href="https://wa.me/255626869909?text=Habari%20FlashBack%20Movies%2C%20nina%20swali." target="_blank" rel="noopener"><span class="sw">Una Swali? Uliza</span><span class="en">Have A Question? Ask</span></a></div>
 <div class="app">
   <aside class="side" id="side"></aside>
   <main class="main">
@@ -395,11 +395,12 @@ var tt;function toast(m){var e=$('toast');e.textContent=m;e.classList.add('show'
 /* ---------- Controls ---------- */
 function typeSeg(){
   var box=el('div','seg');
-  [['all','all'],['Movie','movies'],['Series','series'],['swa','swa'],['kids','kids']].forEach(function(d){
-    var b=el('button',f.type===d[0]?'on':'',t(d[1]));b.type='button';
+  [['kids','kids'],['swa','swa'],['Movie','movies'],['Series','series'],['all','all']].forEach(function(d){
+    var b=el('button',f.type===d[0]?'on':'',t(d[1]));b.type='button';if(f.type===d[0])box._on=b;
     b.addEventListener('click',function(){f.type=d[0];logStat('tab',null,d[1]);buildControls();render(true)});
     box.appendChild(b);
   });
+  setTimeout(function(){var b=box._on;if(b&&box.scrollWidth>box.clientWidth)box.scrollLeft=b.offsetLeft-(box.clientWidth-b.offsetWidth)/2},0);
   return box;
 }
 var lastQ='';
