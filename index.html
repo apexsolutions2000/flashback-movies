@@ -589,7 +589,7 @@ function apply(){
   });
   var s=f.sort;
   r.sort(function(a,b){
-    if(s==='new')return (b.year||0)-(a.year||0)||a._n.localeCompare(b._n);
+    if(s==='new')return (b.year||0)-(a.year||0)||b.id-a.id||a._n.localeCompare(b._n);   /* newest year first; inside a year, the films added last come first */
     if(s==='score')return (b.tmdb_score_pct==null?-1:b.tmdb_score_pct)-(a.tmdb_score_pct==null?-1:a.tmdb_score_pct)||a._n.localeCompare(b._n);
     return a._n.localeCompare(b._n);
   });
