@@ -311,7 +311,7 @@ function maxId(){var m=0;for(var i=0;i<all.length;i++)if(all[i].id>m)m=all[i].id
 function hdTop(){var h=document.querySelector('.hd');return (h?h.getBoundingClientRect().bottom:0)+2}
 function curAnchor(){
   var cs=$('grid').children,top=hdTop();
-  for(var i=0;i<cs.length;i++){var r=cs[i].getBoundingClientRect();if(r.bottom>top){var id=+cs[i].getAttribute('data-id');return id?{id:id,off:Math.round(r.top-top)}:null}}
+  for(var i=0;i<cs.length;i++){if(cs[i].classList.contains('spc'))continue;var r=cs[i].getBoundingClientRect();if(r.bottom>top){var id=+cs[i].getAttribute('data-id');return id?{id:id,off:Math.round(r.top-top)}:null}}
   return null;
 }
 function placeAnchor(a){
@@ -462,6 +462,54 @@ function loadLight(id){
   if(LIGHT[id])return Promise.resolve(LIGHT[id]);
   return rest('seasons?select=season_number,episodes,poster_file&title_id=eq.'+id+'&order=season_number.asc').then(json).then(function(r){LIGHT[id]=r;return r});
 }
+/* ---------- Long lists: cards far above the screen are swapped for same-height spacers, so the page stays light ---------- */
+var virT=0;
+function gridCols(){var g=getComputedStyle($('grid')).gridTemplateColumns;return g&&g!=='none'?g.split(' ').length:1}
+function hydrateNear(all){
+  var g=$('grid'),sp=g.querySelectorAll('.spc');if(!sp.length)return;
+  var lim=innerHeight*2,h=innerHeight;
+  for(var k=0;k<sp.length;k++){
+    var s0=sp[k],r=s0.getBoundingClientRect();
+    if(!all&&(r.bottom<-lim||r.top>h+lim))continue;
+    var v0=+s0.getAttribute('data-vi0'),n=+s0.getAttribute('data-n'),oh=r.height,fr=document.createDocumentFragment(),first=null;
+    for(var i=v0;i<v0+n&&i<view.length;i++){var c=card(view[i]);c.setAttribute('data-vi',i);if(!first)first=c;fr.appendChild(c)}
+    updateReqUi(fr);
+    var above=r.bottom<hdTop();
+    g.insertBefore(fr,s0);var nx=s0.nextElementSibling;
+    g.removeChild(s0);
+    var gap=parseFloat(getComputedStyle(g).rowGap)||0;
+    var nh=(nx?nx.getBoundingClientRect().top:0)-first.getBoundingClientRect().top-gap;
+    if(above&&nx&&Math.abs(nh-oh)>1)window.scrollBy(0,nh-oh);
+  }
+}
+function cullFar(){
+  if(shown<96||newOnly)return;
+  var g=$('grid'),cs=g.children,n=gridCols(),size=n*4,lim=innerHeight*3,gap=parseFloat(getComputedStyle(g).rowGap)||0,run=[],jobs=[];
+  for(var i=0;i<cs.length;i++){
+    var c=cs[i];
+    if(c.classList.contains('spc')){run=[];continue}
+    var r=c.getBoundingClientRect();
+    if(r.bottom>=-lim)break;
+    var vi=+c.getAttribute('data-vi');
+    if(!run.length&&vi%n!==0){continue}
+    run.push(c);
+    if(run.length===size){
+      var nx=cs[i+1];if(!nx)break;
+      jobs.push({a:run[0],b:run[size-1],h:nx.getBoundingClientRect().top-run[0].getBoundingClientRect().top-gap,vi:+run[0].getAttribute('data-vi'),nx:nx});
+      run=[];
+    }
+  }
+  jobs.forEach(function(j){
+    var sp=document.createElement('div');sp.className='spc';sp.setAttribute('aria-hidden','true');
+    sp.setAttribute('data-vi0',j.vi);sp.setAttribute('data-n',size);sp.style.cssText='grid-column:1/-1;height:'+j.h+'px';
+    g.insertBefore(sp,j.a);
+    var c=j.a;while(c){var nx=c.nextElementSibling,last=(c===j.b);g.removeChild(c);if(last)break;c=nx}
+  });
+}
+function virtTick(){hydrateNear();cullFar()}
+function schedVirt(){clearTimeout(virT);virT=setTimeout(virtTick,120)}
+window.addEventListener('scroll',schedVirt,{passive:true});
+window.addEventListener('resize',function(){hydrateNear(true);schedVirt()});
 /* ---------- Details cache: story and trailer are fetched ahead, so pop-ups open complete ---------- */
 var DET={},DETP={},preT=0;
 function getDet(id){
@@ -566,7 +614,7 @@ function apply(){
 function render(reset){
   if(reset){apply();shown=0;$('grid').textContent=''}
   var end=Math.min(view.length,shown+PAGE),fr=document.createDocumentFragment();
-  for(var i=shown;i<end;i++){fr.appendChild(card(view[i]))}
+  for(var i=shown;i<end;i++){var cc=card(view[i]);cc.setAttribute('data-vi',i);fr.appendChild(cc)}
   $('grid').appendChild(fr);shown=end;
   $('cnt').textContent=view.length.toLocaleString('en-US')+' '+t('titles');
   $('more').hidden=shown>=view.length;$('more').textContent=t('more');
