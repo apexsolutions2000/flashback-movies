@@ -153,6 +153,7 @@ function draw(){
  best(S,o);
  PLAN[cur].forEach(function(p){
   if(cur==='apex'&&p[0]==='service'){apexSv(o);return}
+  if(cur==='elimu'&&p[0]==='open'){elimuSv(o);return}
   if(cur==='apex'&&(p[0]==='product'||p[0]==='wasend'||p[0]==='shared'||p[0]==='share'))return;
   var rows=listFor(p[0]);if(!rows.length)return;
   var tot=rows.reduce(function(s,r){return s+cnt(r)},0);
@@ -193,6 +194,28 @@ function apexSv(o){
   pn.appendChild(pc);b.appendChild(pn)}
  b.appendChild(el('div','sk','Counts are taps. One visit can tap several sections.'));
  if(un.length)b.appendChild(el('div','sk','Not linked to a service (before 18 Dec): '+un.map(function(r){return r.label+' '+f(cnt(r))}).join(' \u00B7 ')));
+ o.appendChild(b)}
+var openFm=-2;
+function elimuSv(o){
+ var rows=listFor('open'),FC={2:SV[0],4:SV[1],6:SV[2]},fm={},order=[2,4,6],tot=0,i;
+ rows.forEach(function(r){var m=/^Form\s*(\d+)\s*\u00B7\s*(.+)$/.exec(r.label),k=m?+m[1]:0,nm=m?m[2]:r.label;
+  if(!fm[k]){fm[k]={n:0,s:{}};if(order.indexOf(k)<0)order.push(k)}
+  fm[k].n+=cnt(r);fm[k].s[nm]=(fm[k].s[nm]||0)+cnt(r);tot+=cnt(r)});
+ if(openFm===-2){var mx=-1;order.forEach(function(k){var q=fm[k]?fm[k].n:0;if(q>mx){mx=q;openFm=k}})}
+ var b=el('div','box'),h=el('h3',null,'Subjects Opened');h.appendChild(el('span',null,f(tot)));b.appendChild(h);
+ var d=el('div','t2');
+ order.forEach(function(k){var v=FC[k]||SV[0],c=el('button',null);c.type='button';c.style.background=v[3];if(k===openFm)c.style.boxShadow='inset 0 0 0 2px '+v[1];
+  var sm=el('small',null,k?'Form '+k:'Other');sm.style.color=v[2];c.appendChild(sm);
+  var bg=el('span','big');bg.style.color=v[2];bg.appendChild(el('b',null,f(fm[k]?fm[k].n:0)));bg.appendChild(el('i',null,k===openFm?'\u25B4':'\u25BE'));c.appendChild(bg);
+  c.onclick=function(){openFm=(openFm===k?-1:k);draw()};d.appendChild(c)});
+ b.appendChild(d);
+ if(openFm!==-1&&order.indexOf(openFm)>=0){var k=openFm,v=FC[k]||SV[0],pn=el('div','pn');pn.style.borderColor=v[1];
+  var pt=el('div','pt',(k?'Form '+k:'Other')+' Subjects');pt.style.background=v[3];pt.style.color=v[2];pn.appendChild(pt);
+  var pc=el('div','pc'),ls=[];if(fm[k])for(var nm in fm[k].s)ls.push([nm,fm[k].s[nm]]);
+  ls.sort(function(a,c){return c[1]-a[1]||(a[0]<c[0]?-1:1)});
+  if(!ls.length)pc.appendChild(el('div','sk','No subjects opened in this period.'));
+  ls.forEach(function(r){var c=el('span',null,r[0]);c.style.background=v[3];c.style.color=v[2];c.appendChild(el('b',null,f(r[1])+(r[1]===1?' Open':' Opens')));pc.appendChild(c)});
+  pn.appendChild(pc);b.appendChild(pn)}
  o.appendChild(b)}
 function go(){var o=document.getElementById('o');
  fetch(SB+'/rest/v1/rpc/owner_stats2',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code,p_range:rng})})
