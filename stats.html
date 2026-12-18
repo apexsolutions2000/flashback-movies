@@ -24,7 +24,7 @@ h1{font-size:20px;margin:4px 0 12px}h1 b{color:#1f6fd1}
 .dl{display:block;width:100%;margin-top:12px;background:var(--c);border:1px solid var(--am);color:var(--am);border-radius:12px;padding:11px;font:700 14px system-ui;cursor:pointer}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.bt div{background:var(--bg);border-radius:10px;padding:8px 10px}.bt small{display:block;color:var(--mu);font-size:11.5px;font-weight:600}.bt b{font-size:18px}
 .wk{display:flex;align-items:flex-end;gap:6px;height:64px}.wk div{flex:1;text-align:center;font-size:11px;color:var(--mu)}.wk i{display:block;background:var(--am);opacity:.55;border-radius:3px 3px 0 0;margin-bottom:3px}.wk .pk i{opacity:1;background:#154f99}
-.hr{display:flex;align-items:flex-end;gap:2px;height:54px;margin-top:12px}.hr i{flex:1;background:var(--am);opacity:.55;border-radius:2px 2px 0 0;min-height:2px}.hr i.pk{opacity:1;background:#154f99}
+.hr{display:flex;align-items:flex-end;gap:2px;height:54px;margin-top:12px}.hr i{flex:1;background:var(--am);opacity:.55;border-radius:2px 2px 0 0;min-height:2px}.hr i.pk{opacity:1;background:#154f99}.hax{position:relative;height:16px;margin-top:4px;font-size:10px;color:#667}.hax span{position:absolute;white-space:nowrap}
 .me{margin-top:12px}.me p{margin:0 0 8px;font-size:13.5px;color:var(--mu);line-height:1.4}.me a{display:block;color:#154f99;font-weight:600;font-size:13.5px;padding:5px 0;text-decoration:none;overflow-wrap:anywhere}.me .st{font-weight:700;color:var(--tx)}
 .note{color:var(--mu);font-size:12px;margin-top:14px;text-align:center}
 
@@ -110,7 +110,7 @@ function best(S,o){var dw=S.dow||[],dd=S.dowd||[],hs=S.hours||[],td=S.tdays||0,M
  if(!ready){bx.appendChild(el('div','nb','No complete day of data yet.'))}
  else{
  var wk=el('div','wk'),dm=Math.max.apply(null,avd.concat([1]));avd.forEach(function(n,i){var d=el('div',i===bd?'pk':'');var bar=document.createElement('i');bar.style.height=Math.max(3,n/dm*44)+'px';d.appendChild(bar);d.appendChild(document.createTextNode(DS[i]));wk.appendChild(d)});bx.appendChild(wk);
- var hr=el('div','hr'),hm=Math.max.apply(null,avh.concat([0.001]));avh.forEach(function(n,i){var x=document.createElement('i');x.style.height=Math.max(2,n/hm*100)+'%';x.title=hl(i)+': '+(Math.round(n*10)/10)+' avg';if(i===bh)x.className='pk';hr.appendChild(x)});bx.appendChild(hr);
+ var hr=el('div','hr'),hm=Math.max.apply(null,avh.concat([0.001]));avh.forEach(function(n,i){var x=document.createElement('i');x.style.height=Math.max(2,n/hm*100)+'%';x.title=hl(i)+': '+(Math.round(n*10)/10)+' avg';if(i===bh)x.className='pk';hr.appendChild(x)});bx.appendChild(hr);var ax=el('div','hax');for(var q=0;q<24;q+=3){var sp=el('span',null,hl(q));sp.style.left=(q/24*100)+'%';ax.appendChild(sp)}bx.appendChild(ax);
  bx.appendChild(el('div','nb','Average visits per weekday and per hour. Weekdays not yet recorded show 0 until their first day of data.'))}
  o.appendChild(bx)}
 function loadX(cb){if(window.XLSX)return cb();var t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=cb;t.onerror=function(){alert('Could not load the Excel tool. Check your internet and try again.')};document.head.appendChild(t)}
