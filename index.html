@@ -975,6 +975,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!closeBi
 setLang(lang);
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 if(STATS_ENABLED&&!sessionStorage.getItem('fbm_v')){try{sessionStorage.setItem('fbm_v','1')}catch(e){}logStat('visit',null)}
+/* visit duration: visible seconds this session */
+(function(S){try{var acc=+(sessionStorage.getItem('apx_vt')||0)||0,t=document.visibilityState==='hidden'?0:Date.now(),last=-1;function stop(){if(!t)return;acc+=Date.now()-t;t=0;try{sessionStorage.setItem('apx_vt',String(acc))}catch(e){}var s=Math.round(acc/1000);if(s!==last){last=s;S('leave',String(s))}}document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')stop();else if(!t)t=Date.now()});addEventListener('pagehide',stop)}catch(e){}})(function(k,l){logStat(k,null,l)});
 load();
 })();
 </script>
