@@ -184,7 +184,7 @@ function apexSv(o){
  var d=el('div','t2');
  SV.forEach(function(v,k){var c=el('button',null);c.type='button';c.style.background=v[3];if(k===openSv)c.style.boxShadow='inset 0 0 0 2px '+v[1];
   var sm=el('small',null,v[0]);sm.style.color=v[2];c.appendChild(sm);
-  var bg=el('span','big');bg.style.color=v[2];if(!n[k]&&!sn[k]){var nt=el('em',null,'No taps');nt.style.cssText='font-style:normal;font-size:11px;font-weight:700;background:#fff;border-radius:10px;padding:2px 8px;color:'+v[2];bg.appendChild(nt)}bg.appendChild(el('i',null,k===openSv?'\u25B4':'\u25BE'));c.appendChild(bg);
+  var bg=el('span','big');bg.style.color=v[2];bg.appendChild(el('i',null,k===openSv?'\u25B4':'\u25BE'));c.appendChild(bg);
   c.onclick=function(){openSv=(openSv===k?-1:k);draw()};d.appendChild(c)});
  b.appendChild(d);
  if(openSv>=0){var v=SV[openSv],rs=by[openSv],pn=el('div','pn');pn.style.borderColor=v[1];
