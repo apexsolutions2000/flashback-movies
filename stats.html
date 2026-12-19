@@ -126,7 +126,7 @@ function xl(S){loadX(function(){
  var bt=[['Weekday','Visits (last 30 days)']];(S.dow||[]).forEach(function(n,i){bt.push([DN[i],n])});bt.push([]);bt.push(['Hour','Visits (last 30 days)']);(S.hours||[]).forEach(function(n,i){bt.push([hl(i),n])});
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(bt),'Best times');
  PLAN[cur].forEach(function(p){var rows=listFor(p[0]);if(!rows.length)return;var a=[['Item','This period','Previous period','All time']];rows.forEach(function(r){a.push([r.label,r.n||0,r.p||0,r.a||0])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),p[1].slice(0,31).replace(/[\\\/?*\[\]:]/g,''))});
- var vl=[['Date','Time','Duration (seconds)','Device','Source']];(D.vlog||[]).filter(function(r){return r.site===cur}).forEach(function(r){var p=r.t.split(' ');vl.push([p[0],p[1],r.dur==null?'':r.dur,r.dev||'',r.src||''])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(vl),'Visit log');
+ var vl=[['Date','Time','Duration (seconds)','Device','Source']];(D.vlog||[]).filter(function(r){return r.site===cur}).forEach(function(r){var p=String(r.t||'').split(' ');vl.push([p[0],p[1]||'',r.dur==null?'':r.dur,r.dev||'',r.src||''])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(vl),'Visit log');
  XLSX.writeFile(wb,'Apex Stats - '+nm+' - '+ld(new Date())+'.xlsx')})}
 function srBox(o,title,sub,rows,empty){
  var bx=el('div','box');var h=el('h3',null,title);h.appendChild(el('span',null,sub));bx.appendChild(h);
@@ -135,7 +135,7 @@ function srBox(o,title,sub,rows,empty){
  rows.forEach(function(r){var w=el('div','sr');w.appendChild(el('span',null,cap(r.label)));var u=document.createElement('u');u.style.width=Math.max(4,pc(r.n,mx))+'%';w.appendChild(u);var b=el('b',null,f(r.n));b.appendChild(el('em',null,' '+pc(r.n,tot)+'%'));w.appendChild(b);bx.appendChild(w)});
  o.appendChild(bx)}
 function dur(x){if(x==null)return'\u2014';if(x<60)return x+' s';var m=Math.floor(x/60),z=x%60;if(m>=60)return Math.floor(m/60)+' h '+(m%60)+' min';return m+' min '+(z<10?'0':'')+z+' s'}
-function vdate(t){var p=t.split(' '),d=p[0].split('-');var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var h=+p[1].slice(0,2),mi=p[1].slice(3);return [(+d[2])+' '+MN[+d[1]-1],(h%12||12)+':'+mi+' '+(h<12?'am':'pm')]}
+function vdate(t){try{if(!t)return['\u2014','\u2014'];var p=String(t).split(' '),d=p[0].split('-');var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var dd=(+d[2])+' '+MN[+d[1]-1];if(!p[1])return[dd,'\u2014'];var h=+p[1].slice(0,2),mi=p[1].slice(3,5);return[dd,mi?(h%12||12)+':'+mi+' '+(h<12?'am':'pm'):'about '+(h%12||12)+' '+(h<12?'am':'pm')]}catch(e){return['\u2014','\u2014']}}
 function vlog(o){var L=(D.vlog||[]).filter(function(x){return x.site===cur});var bx=el('div','box');var h=el('h3',null,'Visit Log');h.appendChild(el('span',null,'Latest first \u00B7 '+f(L.length)+' visit'+(L.length===1?'':'s')));bx.appendChild(h);
  if(!L.length){bx.appendChild(el('div','nb','No visits in this period.'));o.appendChild(bx);return}
  var tb=document.createElement('table');tb.className='vl';var hr=document.createElement('tr');['Date','Time','Duration','Device','Source'].forEach(function(x){hr.appendChild(el('th',null,x))});tb.appendChild(hr);bx.appendChild(tb);
@@ -182,7 +182,7 @@ function draw(){
     if(rng!=='all'){var df=r.n-r.p;v.appendChild(el('em',null,r.p||!r.n?(df>0?'+':'')+df:'New'))}w.appendChild(v);var br=el('div','bar'),u=document.createElement('u');u.style.width=Math.max(3,cnt(r)/max*100)+'%';br.appendChild(u);w.appendChild(br);inn.appendChild(w)});
    if(rows.length>shown){var m=el('button','more','Show '+Math.min(rows.length-shown,20)+' more');m.type='button';m.onclick=function(){shown+=20;paint()};inn.appendChild(m)}}
   paint();o.appendChild(b)});
- vlog(o);
+ try{vlog(o)}catch(e){}
  var dlb=el('button','dl','⬇ Download Excel · '+(SITES.filter(function(x){return x[0]===cur})[0][1]));dlb.type='button';dlb.onclick=function(){xl(S)};o.appendChild(dlb);
  o.appendChild(el('div','note','Anonymous counts only · one visit per browser session'));
 }
