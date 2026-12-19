@@ -147,13 +147,14 @@ function draw(){
  w.appendChild(el('small',null,'Enquiries'));w.appendChild(el('b',null,f(S.wa)));
  var sh=el('i','fl','Shared: '+f(shr));w.appendChild(sh);cs.appendChild(w);
  o.appendChild(cs);
+ if(cur==='apex')apexSv(o);if(cur==='elimu')elimuSv(o);
  var bx=el('div','box');var h=el('h3',null,'Visits per day');bx.appendChild(h);
  var ch=el('div','ch'),dl=S.daily||[],dr=S.daily_r||[],mx=Math.max.apply(null,dl.concat([1]));dl.forEach(function(n,i){var b=el('div');b.style.height=Math.max(2,n/mx*100)+'%';b.title=n+' visits'+(dr[i]?' · '+dr[i]+' real':'');ch.appendChild(b)});bx.appendChild(ch);
  var ax=el('div','ax');ax.appendChild(el('span',null,dl.length+' days ago'));ax.appendChild(el('span',null,'Today'));bx.appendChild(ax);o.appendChild(bx);
  best(S,o);
  PLAN[cur].forEach(function(p){
-  if(cur==='apex'&&p[0]==='service'){apexSv(o);return}
-  if(cur==='elimu'&&p[0]==='open'){elimuSv(o);return}
+  if(cur==='apex'&&p[0]==='service')return;
+  if(cur==='elimu'&&p[0]==='open')return;
   if(cur==='apex'&&(p[0]==='product'||p[0]==='wasend'||p[0]==='shared'||p[0]==='share'))return;
   if(cur==='elimu'&&(p[0]==='order'||p[0]==='shared'||p[0]==='share'))return;
   var rows=listFor(p[0]);if(!rows.length)return;
