@@ -40,7 +40,7 @@ h1{font-size:20px;margin:4px 0 12px}h1 b{color:#1f6fd1}
 .sk{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.4}
 .sv{display:flex;gap:8px;align-items:stretch}.sv button{flex:1;border:0;border-radius:10px;padding:9px 10px;min-width:0;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column}.sv small{font-size:11.5px;font-weight:700;line-height:1.25;min-height:29px}.sv .big{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.sv .big b{font-size:24px;line-height:1.1}.sv .big i{font-style:normal;font-size:13px}
 .pn{border:2px solid;border-radius:12px;margin-top:10px;overflow:hidden}.pt{padding:9px 12px;font-weight:700;font-size:13.5px}.pc{padding:12px;display:flex;flex-wrap:wrap;gap:8px}.pc span{border-radius:20px;padding:6px 6px 6px 12px;font-size:13.5px;font-weight:700;display:flex;gap:8px;align-items:center}.pc b{background:#fff;border-radius:12px;padding:1px 8px;font-size:13px}
-.t2{display:flex;gap:8px;align-items:stretch}.t2 button{flex:1;border:0;border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;min-width:0;text-align:left;font:inherit;cursor:pointer}.t2 small{font-size:11.5px;font-weight:700;line-height:1.25;min-height:29px}.t2 .big{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.t2 button{padding:8px 10px;align-items:center;justify-content:center;text-align:center;min-height:36px}.t2 small{min-height:0;font-size:12px;white-space:nowrap}.t2 .big{display:none}.t2 .big b{font-size:24px;line-height:1.1}.t2 .big i{font-style:normal;font-size:13px}
+.t2{display:flex;gap:8px;align-items:stretch}.t2 button{flex:1;border:0;border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;min-width:0;text-align:left;font:inherit;cursor:pointer}.t2 small{font-size:11.5px;font-weight:700;line-height:1.25;min-height:29px}.t2 .big{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.t2 button{padding:8px 10px;align-items:center;justify-content:center;text-align:center;min-height:36px}.t2 small{min-height:0;font-size:12px;white-space:nowrap}.t2 .big{display:none}.t2 em{font-style:normal;font-size:12px;font-weight:600;opacity:.85;margin-top:1px}.t2 .big b{font-size:24px;line-height:1.1}.t2 .big i{font-style:normal;font-size:13px}
 .pn{border:2px solid;border-radius:12px;margin-top:10px;overflow:hidden}.pt{padding:9px 12px;font-weight:700;font-size:13.5px}.pc{padding:12px;display:flex;flex-wrap:wrap;gap:8px}.pc span{border-radius:20px;padding:6px 6px 6px 12px;font-size:13.5px;font-weight:700;display:flex;gap:8px;align-items:center}.pc b{background:#fff;border-radius:12px;padding:1px 8px;font-size:13px}
 </style></head><body>
 <h1>Apex <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
@@ -184,6 +184,7 @@ function apexSv(o){
  var d=el('div','t2');
  SV.forEach(function(v,k){var c=el('button',null);c.type='button';c.style.background=v[3];if(k===openSv)c.style.boxShadow='inset 0 0 0 2px '+v[1];
   var sm=el('small',null,v[0]);sm.style.color=v[2];c.appendChild(sm);
+  var tm=el('em',null,f(n[k])+(n[k]===1?' Tap':' Taps'));tm.style.color=v[2];c.appendChild(tm);
   var bg=el('span','big');bg.style.color=v[2];bg.appendChild(el('i',null,k===openSv?'\u25B4':'\u25BE'));c.appendChild(bg);
   c.onclick=function(){openSv=(openSv===k?-1:k);draw()};d.appendChild(c)});
  b.appendChild(d);
@@ -207,6 +208,7 @@ function elimuSv(o){
  var d=el('div','t2');
  order.forEach(function(k){var v=FC[k]||SV[0],c=el('button',null);c.type='button';c.style.background=v[3];if(k===openFm)c.style.boxShadow='inset 0 0 0 2px '+v[1];
   var sm=el('small',null,k?'Form '+k:'Other');sm.style.color=v[2];c.appendChild(sm);
+  var q0=fm[k]?fm[k].n:0,tm=el('em',null,f(q0)+(q0===1?' Tap':' Taps'));tm.style.color=v[2];c.appendChild(tm);
   var bg=el('span','big');bg.style.color=v[2];bg.appendChild(el('i',null,k===openFm?'\u25B4':'\u25BE'));c.appendChild(bg);
   c.onclick=function(){openFm=(openFm===k?-1:k);draw()};d.appendChild(c)});
  b.appendChild(d);
