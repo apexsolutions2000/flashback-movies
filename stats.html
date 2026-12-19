@@ -158,6 +158,7 @@ function draw(){
  var sh=el('i','fl','Shared: '+f(shr));w.appendChild(sh);cs.appendChild(w);
  o.appendChild(cs);
  if(cur==='apex')apexSv(o);if(cur==='elimu')elimuSv(o);
+ try{vlog(o)}catch(e){}
  var bx=el('div','box');var h=el('h3',null,'Visits per day');bx.appendChild(h);
  var ch=el('div','ch'),dl=S.daily||[],dr=S.daily_r||[],mx=Math.max.apply(null,dl.concat([1]));dl.forEach(function(n,i){var b=el('div');b.style.height=Math.max(2,n/mx*100)+'%';b.title=n+' visits'+(dr[i]?' · '+dr[i]+' real':'');ch.appendChild(b)});bx.appendChild(ch);
  var ax=el('div','ax');ax.appendChild(el('span',null,dl.length+' days ago'));ax.appendChild(el('span',null,'Today'));bx.appendChild(ax);o.appendChild(bx);
@@ -182,7 +183,6 @@ function draw(){
     if(rng!=='all'){var df=r.n-r.p;v.appendChild(el('em',null,r.p||!r.n?(df>0?'+':'')+df:'New'))}w.appendChild(v);var br=el('div','bar'),u=document.createElement('u');u.style.width=Math.max(3,cnt(r)/max*100)+'%';br.appendChild(u);w.appendChild(br);inn.appendChild(w)});
    if(rows.length>shown){var m=el('button','more','Show '+Math.min(rows.length-shown,20)+' more');m.type='button';m.onclick=function(){shown+=20;paint()};inn.appendChild(m)}}
   paint();o.appendChild(b)});
- try{vlog(o)}catch(e){}
  var dlb=el('button','dl','⬇ Download Excel · '+(SITES.filter(function(x){return x[0]===cur})[0][1]));dlb.type='button';dlb.onclick=function(){xl(S)};o.appendChild(dlb);
  o.appendChild(el('div','note','Anonymous counts only · one visit per browser session'));
 }
