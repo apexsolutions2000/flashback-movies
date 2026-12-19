@@ -126,7 +126,7 @@ function xl(S){loadX(function(){
  var bt=[['Weekday','Visits (last 30 days)']];(S.dow||[]).forEach(function(n,i){bt.push([DN[i],n])});bt.push([]);bt.push(['Hour','Visits (last 30 days)']);(S.hours||[]).forEach(function(n,i){bt.push([hl(i),n])});
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(bt),'Best times');
  PLAN[cur].forEach(function(p){var rows=listFor(p[0]);if(!rows.length)return;var a=[['Item','This period','Previous period','All time']];rows.forEach(function(r){a.push([r.label,r.n||0,r.p||0,r.a||0])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),p[1].slice(0,31).replace(/[\\\/?*\[\]:]/g,''))});
- var vl=[['Date','Time','Duration (seconds)','Device','Source']];(D.vlog||[]).filter(function(r){return r.site===cur}).forEach(function(r){var p=String(r.t||'').split(' ');vl.push([p[0],p[1]||'',r.dur==null?'':r.dur,r.dev||'',r.src||''])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(vl),'Visit log');
+ var vl=[['Date','Time','Duration (seconds)','Device','Source']];(D.vlog||[]).filter(function(r){return r.site===cur}).forEach(function(r){var p=String(r.t||'').split(' ');vl.push([p[0],p[1]||'',r.dur,r.dev||'',r.src||''])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(vl),'Visit log');
  XLSX.writeFile(wb,'Apex Stats - '+nm+' - '+ld(new Date())+'.xlsx')})}
 function srBox(o,title,sub,rows,empty){
  var bx=el('div','box');var h=el('h3',null,title);h.appendChild(el('span',null,sub));bx.appendChild(h);
@@ -137,12 +137,12 @@ function srBox(o,title,sub,rows,empty){
 function dur(x){if(x==null)return'\u2014';if(x<60)return x+' s';var m=Math.floor(x/60),z=x%60;if(m>=60)return Math.floor(m/60)+' h '+(m%60)+' min';return m+' min '+(z<10?'0':'')+z+' s'}
 function vdate(t){try{if(!t)return['\u2014','\u2014'];var p=String(t).split(' '),d=p[0].split('-');var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var dd=(+d[2])+' '+MN[+d[1]-1];if(!p[1])return[dd,'\u2014'];var h=+p[1].slice(0,2),mi=p[1].slice(3,5);return[dd,mi?(h%12||12)+':'+mi+' '+(h<12?'am':'pm'):'about '+(h%12||12)+' '+(h<12?'am':'pm')]}catch(e){return['\u2014','\u2014']}}
 function vlog(o){var L=(D.vlog||[]).filter(function(x){return x.site===cur});var bx=el('div','box');var h=el('h3',null,'Visit Log');h.appendChild(el('span',null,'Latest first \u00B7 '+f(L.length)+' visit'+(L.length===1?'':'s')));bx.appendChild(h);
- if(!L.length){bx.appendChild(el('div','nb','No visits in this period.'));o.appendChild(bx);return}
+ if(!L.length){bx.appendChild(el('div','nb','No timed visits in this period yet.'));o.appendChild(bx);return}
  var tb=document.createElement('table');tb.className='vl';var hr=document.createElement('tr');['Date','Time','Duration','Device','Source'].forEach(function(x){hr.appendChild(el('th',null,x))});tb.appendChild(hr);bx.appendChild(tb);
  var shown=0;function more(){L.slice(shown,shown+20).forEach(function(r){var tr=document.createElement('tr'),dt=vdate(r.t);tr.appendChild(el('td',null,dt[0]));tr.appendChild(el('td',null,dt[1]));tr.appendChild(el('td','du',dur(r.dur)));tr.appendChild(el('td',null,cap(r.dev||'\u2014')));tr.appendChild(el('td',null,r.src||'\u2014'));tb.appendChild(tr)});shown+=20;
   if(mb){if(shown>=L.length)mb.remove();else mb.textContent='Show '+Math.min(20,L.length-shown)+' more'}}
  var mb=null;more();if(shown<L.length){mb=el('button','more','Show '+Math.min(20,L.length-shown)+' more');mb.type='button';mb.onclick=more;bx.appendChild(mb)}
- bx.appendChild(el('div','nb','Duration = time the page was open and on screen. \u2014 = not measured (visits before 19 Dec, or the visitor left before it could be sent). Bots left out.'));o.appendChild(bx)}
+ bx.appendChild(el('div','nb','Only visits with a measured duration are listed (time the page was open and on screen). Visits before 19 Dec, or where the visitor left before it could be sent, are left out. Bots left out.'));o.appendChild(bx)}
 function draw(){
  var o=document.getElementById('o');o.textContent='';
  var tb=el('div','tabs');SITES.forEach(function(s){var b=el('button',s[0]===cur?'on':'',s[1]);b.type='button';b.onclick=function(){cur=s[0];draw()};tb.appendChild(b)});o.appendChild(tb);
