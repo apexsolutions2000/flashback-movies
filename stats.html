@@ -149,7 +149,7 @@ function draw(){
  var rg=el('div','rg');RANGES.forEach(function(r){var b=el('button',r[0]===rng?'on':'',r[1]);b.type='button';b.onclick=function(){if(rng===r[0])return;rng=r[0];o.classList.add('ld');go()};rg.appendChild(b)});o.appendChild(rg);
  var S=(D.sites||[]).filter(function(x){return x.site===cur})[0]||{vis:0,visp:0,visa:0,real:0,realp:0,act:0,actp:0,opened:0,wa:0,bots:0,daily:[],daily_r:[],srcs:[],devs:[],tags:[]};
  var cs=el('div','cards');cs.style.gridTemplateColumns='1.15fr 1.15fr .9fr';
- var shr=0;D.events.forEach(function(x){if(x.site===cur&&x.kind==='share')shr+=cnt(x)});
+ var shr=0;D.events.forEach(function(x){if(x.site===cur&&x.kind===(cur==='flashback'?'share':'shared'))shr+=cnt(x)});
  [['Visits',S.vis,delta(S.vis,S.visp)],['Engaged Visits',S.act,null]].forEach(function(c,i){var d=el('div','card');d.appendChild(el('small',null,c[0]));d.appendChild(el('b',null,f(c[1])));
   if(i===1){d.appendChild(el('i','fl',pc(S.act,S.vis)+'% of visits'))}else if(c[2]){d.appendChild(el('i',c[2][1],c[2][0]))}
   cs.appendChild(d)});
