@@ -174,7 +174,7 @@ function draw(){
  var dlb=el('button','dl','⬇ Download Excel · '+(SITES.filter(function(x){return x[0]===cur})[0][1]));dlb.type='button';dlb.onclick=function(){xl(S)};o.appendChild(dlb);
  o.appendChild(el('div','note','Anonymous counts only · one visit per browser session'));
 }
-var openSv=-2;
+var openSv=-1;
 function apexSv(o){
  var sv=listFor('service'),sc=prodRows(),n=[0,0,0],tot=0,i,sn=[0,0,0],un=[];
  sv.forEach(function(r){for(i=0;i<3;i++)if(SV[i][0]===r.label)n[i]+=cnt(r);tot+=cnt(r)});
@@ -197,7 +197,7 @@ function apexSv(o){
  b.appendChild(el('div','sk','Counts are taps. One visit can tap several sections.'));
  if(un.length)b.appendChild(el('div','sk','Not linked to a service (before 18 Dec): '+un.map(function(r){return r.label+' '+f(cnt(r))}).join(' \u00B7 ')));
  o.appendChild(b)}
-var openFm=-2;
+var openFm=-1;
 function elimuSv(o){
  var rows=listFor('open'),FC={2:SV[0],4:SV[1],6:SV[2]},fm={},order=[2,4,6],tot=0,i;
  rows.forEach(function(r){var m=/^Form\s*(\d+)\s*\u00B7\s*(.+)$/.exec(r.label),k=m?+m[1]:0,nm=m?m[2]:r.label;
