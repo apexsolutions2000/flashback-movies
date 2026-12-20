@@ -45,7 +45,7 @@ h1{font-size:20px;margin:4px 0 12px}h1 b{color:#1f6fd1}
 .vl{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.vl th{text-align:left;color:#889;font-weight:600;font-size:11.5px;padding:6px 4px;border-bottom:1px solid #e3e8ef}.vl td{padding:7px 4px;border-bottom:1px solid #f0f3f7}.vl td.du{font-weight:700;color:#0d7a52}</style></head><body>
 <h1>Apex <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
 <script>
-var VER='20261220b';
+var VER='20261220c';
 /* always show the newest version: if the server has a newer one, reload once with a fresh address */
 try{fetch('stats.html?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var VER='([^']+)'/.exec(t);if(m&&m[1]!==VER&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}
 var SB='https://pqzjfqyqvbtgoaqkorup.supabase.co',KEY='sb_publishable_lTJvAwVOETgnRlwsRXHoLg_4_NeOSTA';
@@ -275,7 +275,7 @@ function fbNo(o){
  var inn=el('div','in');b.appendChild(inn);
  var pc=el('div','pc');pc.style.padding='0';
  if(!kept.length)pc.appendChild(el('div','sk','No missing titles searched in this period.'));
- kept.forEach(function(r){var c=el('span',null,tcase(r.label));c.style.background='#fff4d6';c.style.color='#8a5a00';var q=cnt(r);c.appendChild(el('b',null,f(q)+(q===1?' Search':' Searches')));pc.appendChild(c)});
+ kept.forEach(function(r){var c=el('span',null,tcase(r.label));c.style.background='#fff4d6';c.style.color='#8a5a00';c.style.padding='6px 12px';pc.appendChild(c)});
  inn.appendChild(pc);inn.appendChild(el('div','sk','Titles visitors searched for and did not find. Typing steps of one search are counted once.'));o.appendChild(b)}
 function loadCat(cb){if(CAT)return cb();fetch('catalog.json').then(function(r){return r.json()}).then(function(a){CAT=a;a.forEach(function(x){CATM[String(x.name).toLowerCase()]=x});cb()}).catch(function(){CAT=[];cb()})}
 function go(){var o=document.getElementById('o');
