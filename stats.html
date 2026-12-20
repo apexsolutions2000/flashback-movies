@@ -166,7 +166,7 @@ function draw(){
  PLAN[cur].forEach(function(p){
   if(cur==='apex'&&p[0]==='service')return;
   if(cur==='elimu'&&p[0]==='open')return;
-  if(cur==='flashback'&&(p[0]==='open'||p[0]==='add'))return;
+  if(cur==='flashback'&&(p[0]==='open'||p[0]==='add'||p[0]==='nofind'))return;
   if(cur==='apex'&&(p[0]==='product'||p[0]==='wasend'||p[0]==='shared'||p[0]==='share'))return;
   if(cur==='elimu'&&(p[0]==='order'||p[0]==='shared'||p[0]==='share'))return;
   var rows=listFor(p[0]);if(!rows.length)return;
@@ -260,7 +260,20 @@ function fbBox(o,kind,title,tapW,tapP,rows){
  o.appendChild(b)}
 function fbSv(o){
  if(!CAT)return;
- fbBox(o,'open','Titles Opened','Open','Opens',listFor('open'));}
+ fbBox(o,'open','Titles Opened','Open','Opens',listFor('open'));fbNo(o)}
+function tcase(x){return String(x).replace(/\b[a-z]/g,function(c){return c.toUpperCase()})}
+function fbNo(o){
+ var rows=listFor('nofind').map(function(r){return {label:String(r.label||'').trim().toLowerCase(),n:r.n||0,p:r.p||0,a:r.a||0}}).filter(function(r){return r.label});
+ rows.sort(function(a,b){return b.label.length-a.label.length});
+ var kept=[];rows.forEach(function(r){var k=null;kept.forEach(function(x){if(!k&&x.label.indexOf(r.label)===0)k=x});if(k){k.n=Math.max(k.n,r.n);k.a=Math.max(k.a,r.a)}else kept.push(r)});
+ kept.sort(function(a,b){return cnt(b)-cnt(a)||(a.label<b.label?-1:1)});
+ var tot=kept.reduce(function(s,r){return s+cnt(r)},0);
+ var b=el('details','box dt'),sm=el('summary');sm.appendChild(el('b',null,'Searches Not Available'));sm.appendChild(el('span',null,f(tot)));b.appendChild(sm);
+ var inn=el('div','in');b.appendChild(inn);
+ var pc=el('div','pc');pc.style.padding='0';
+ if(!kept.length)pc.appendChild(el('div','sk','No missing titles searched in this period.'));
+ kept.forEach(function(r){var c=el('span',null,tcase(r.label));c.style.background='#fff4d6';c.style.color='#8a5a00';var q=cnt(r);c.appendChild(el('b',null,f(q)+(q===1?' Search':' Searches')));pc.appendChild(c)});
+ inn.appendChild(pc);inn.appendChild(el('div','sk','Titles visitors searched for and did not find. Typing steps of one search are counted once.'));o.appendChild(b)}
 function loadCat(cb){if(CAT)return cb();fetch('catalog.json').then(function(r){return r.json()}).then(function(a){CAT=a;a.forEach(function(x){CATM[String(x.name).toLowerCase()]=x});cb()}).catch(function(){CAT=[];cb()})}
 function go(){var o=document.getElementById('o');
  fetch(SB+'/rest/v1/rpc/owner_stats2',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code,p_range:rng})})
