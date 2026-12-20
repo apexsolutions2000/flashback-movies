@@ -45,6 +45,9 @@ h1{font-size:20px;margin:4px 0 12px}h1 b{color:#1f6fd1}
 .vl{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.vl th{text-align:left;color:#889;font-weight:600;font-size:11.5px;padding:6px 4px;border-bottom:1px solid #e3e8ef}.vl td{padding:7px 4px;border-bottom:1px solid #f0f3f7}.vl td.du{font-weight:700;color:#0d7a52}</style></head><body>
 <h1>Apex <b>Stats</b></h1><div id="o">Open this page as stats.html#YOUR-SECRET-CODE</div>
 <script>
+var VER='20261220b';
+/* always show the newest version: if the server has a newer one, reload once with a fresh address */
+try{fetch('stats.html?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var VER='([^']+)'/.exec(t);if(m&&m[1]!==VER&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}
 var SB='https://pqzjfqyqvbtgoaqkorup.supabase.co',KEY='sb_publishable_lTJvAwVOETgnRlwsRXHoLg_4_NeOSTA';
 var code=decodeURIComponent(location.hash.slice(1)),D=null,cur='apex',rng='today';
 var SITES=[['apex','Apex Solutions'],['elimu','Elimu Mkononi'],['flashback','FlashBack']];
