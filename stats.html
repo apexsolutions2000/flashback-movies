@@ -157,7 +157,7 @@ function draw(){
  w.appendChild(el('small',null,'Enquiries'));w.appendChild(el('b',null,f(S.wa)));
  var sh=el('i','fl','Shared: '+f(shr));w.appendChild(sh);cs.appendChild(w);
  o.appendChild(cs);
- if(cur==='apex')apexSv(o);if(cur==='elimu')elimuSv(o);
+ if(cur==='apex')apexSv(o);if(cur==='elimu')elimuSv(o);if(cur==='flashback'){try{fbSv(o)}catch(e){}}
  try{vlog(o)}catch(e){}
  var bx=el('div','box');var h=el('h3',null,'Visits per day');bx.appendChild(h);
  var ch=el('div','ch'),dl=S.daily||[],dr=S.daily_r||[],mx=Math.max.apply(null,dl.concat([1]));dl.forEach(function(n,i){var b=el('div');b.style.height=Math.max(2,n/mx*100)+'%';b.title=n+' visits'+(dr[i]?' · '+dr[i]+' real':'');ch.appendChild(b)});bx.appendChild(ch);
@@ -166,6 +166,7 @@ function draw(){
  PLAN[cur].forEach(function(p){
   if(cur==='apex'&&p[0]==='service')return;
   if(cur==='elimu'&&p[0]==='open')return;
+  if(cur==='flashback'&&(p[0]==='open'||p[0]==='add'))return;
   if(cur==='apex'&&(p[0]==='product'||p[0]==='wasend'||p[0]==='shared'||p[0]==='share'))return;
   if(cur==='elimu'&&(p[0]==='order'||p[0]==='shared'||p[0]==='share'))return;
   var rows=listFor(p[0]);if(!rows.length)return;
@@ -232,8 +233,43 @@ function elimuSv(o){
   ls.forEach(function(r){var c=el('span',null,r[0]);c.style.background=v[3];c.style.color=v[2];c.appendChild(el('b',null,f(r[1])+(r[1]===1?' Open':' Opens')));pc.appendChild(c)});
   pn.appendChild(pc);b.appendChild(pn)}
  o.appendChild(b)}
+
+var CAT=null,CATM={},openFb={open:-1,add:-1};
+var FBG=[['English',SV[0]],['Series',SV[1]],['Swahili',SV[2]],['Kids',['Kids','#1496c8','#0b6a8f','#e3f3fb']]];
+function fbGroup(n){var x=CATM[String(n).toLowerCase()];if(!x)return 4;return x.swahili?2:x.kids?3:x.type==='Series'?1:0}
+function fbBox(o,kind,title,tapW,tapP,rows){
+ var gs=[[],[],[],[],[]],gn=[0,0,0,0,0];
+ rows.forEach(function(r){var g=fbGroup(r.label);gs[g].push(r);gn[g]+=cnt(r)});
+ var idx=[0,1,2,3];if(gs[4].length)idx.push(4);
+ var b=el('div','box'),h=el('h3',null,title);b.appendChild(h);
+ var d=el('div','t2'),sel=openFb[kind];
+ if(sel===-2){var m=-1;idx.forEach(function(k){if(gn[k]>m){m=gn[k];sel=openFb[kind]=k}})}
+ idx.forEach(function(k){var v=k<4?FBG[k][1]:['Other','#6e7482','#4a5568','#eef0f4'],c=el('button',null);c.type='button';c.style.background=v[3];if(k===sel)c.style.boxShadow='inset 0 0 0 2px '+v[1];
+  var sm=el('small',null,k<4?FBG[k][0]:'Other');sm.style.color=v[2];c.appendChild(sm);
+  var tm=el('em',null,f(gn[k])+' '+(gn[k]===1?tapW:tapP));tm.style.color=v[2];c.appendChild(tm);
+  var bg=el('span','big');bg.style.color=v[2];bg.appendChild(el('i',null,k===sel?'\u25B4':'\u25BE'));c.appendChild(bg);
+  c.onclick=function(){openFb[kind]=(openFb[kind]===k?-1:k);draw()};d.appendChild(c)});
+ b.appendChild(d);
+ if(sel>=0&&idx.indexOf(sel)>=0){var k=sel,v=k<4?FBG[k][1]:['Other','#6e7482','#4a5568','#eef0f4'],pn=el('div','pn');pn.style.borderColor=v[1];
+  var pt=el('div','pt',(k<4?FBG[k][0]:'Other')+' Titles');pt.style.background=v[3];pt.style.color=v[2];pn.appendChild(pt);
+  var pc=el('div','pc'),ls=gs[k].slice().sort(function(a,c){return cnt(c)-cnt(a)||(a.label<c.label?-1:1)});
+  if(!ls.length)pc.appendChild(el('div','sk','Nothing in this period.'));
+  ls.forEach(function(r){var c=el('span',null,r.label);c.style.background=v[3];c.style.color=v[2];var q=cnt(r);c.appendChild(el('b',null,f(q)+' '+(q===1?tapW:tapP)));pc.appendChild(c)});
+  pn.appendChild(pc);b.appendChild(pn)}
+ b.appendChild(el('div','sk','Counts are taps. A title is counted once, under Swahili first, then Kids.'));
+ o.appendChild(b)}
+function fbSv(o){
+ if(!CAT)return;
+ fbBox(o,'open','Titles Opened','Open','Opens',listFor('open'));
+ fbBox(o,'add','Titles Requested','Add','Adds',listFor('add'));
+ var n={open:0,watch:0,dl:0};
+ D.events.forEach(function(x){if(x.site!=='flashback'||x.kind!=='free')return;var l=String(x.label||'');if(/open$/.test(l))n.open+=cnt(x);else if(/watch$/.test(l))n.watch+=cnt(x);else if(/(down|dl|save)/.test(l))n.dl+=cnt(x)});
+ var b=el('div','box'),h=el('h3',null,'Free Film');b.appendChild(h);
+ var sp=el('div','sp');[['Opened',n.open],['Watch',n.watch],['Download',n.dl]].forEach(function(c){var d=el('div');d.appendChild(el('small',null,c[0]));d.appendChild(el('b',null,f(c[1])));sp.appendChild(d)});b.appendChild(sp);
+ b.appendChild(el('div','nb','Sprite Fright, the free sample film.'));o.appendChild(b)}
+function loadCat(cb){if(CAT)return cb();fetch('catalog.json').then(function(r){return r.json()}).then(function(a){CAT=a;a.forEach(function(x){CATM[String(x.name).toLowerCase()]=x});cb()}).catch(function(){CAT=[];cb()})}
 function go(){var o=document.getElementById('o');
  fetch(SB+'/rest/v1/rpc/owner_stats2',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code,p_range:rng})})
- .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;D.events=D.events||[];o.classList.remove('ld');draw()}).catch(function(){o.classList.remove('ld');o.textContent=D?'Could not refresh. Check your internet and try again.':'Access denied or stats not set up.'})}
+ .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;D.events=D.events||[];loadCat(function(){o.classList.remove('ld');draw()})}).catch(function(){o.classList.remove('ld');o.textContent=D?'Could not refresh. Check your internet and try again.':'Access denied or stats not set up.'})}
 if(code)go();
 </script></body></html>
