@@ -66,7 +66,7 @@ button{cursor:pointer}
 .bd span.yr2{display:flex;justify-content:space-between;align-items:center;gap:6px}.bd span.yr2 i{font-style:normal;color:var(--am);font-weight:800}.bd span.yr2 em{font-style:normal}.bd span{display:block;color:var(--mu);font-size:12.5px;margin-top:3px}
 .ad{margin:6px 10px 10px;background:transparent;border:1.5px solid var(--am);color:var(--am);border-radius:10px;padding:8px;font-weight:700;font-size:14px;width:calc(100% - 20px)}
 .ad.on{background:var(--am);color:var(--amtx)}
-.more{display:block;margin:18px auto 10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 28px;font-weight:700}
+.more[hidden]{display:none}.more{display:block;margin:18px auto 10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 28px;font-weight:700}
 .msg{text-align:center;color:var(--mu);padding:50px 10px}
 .ft{padding:20px 14px 10px;text-align:center;color:var(--mu);font-size:12.5px}
 /* bottom bar (phones) */
@@ -162,7 +162,7 @@ button{cursor:pointer}
 .rl span{color:var(--mu);font-size:12.5px}
 .rl button{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--rd);font-weight:700}
 .ttl{font-size:19px;font-weight:800;padding-right:44px}
-.empty{color:var(--mu);padding:30px 0;text-align:center}
+.empty{color:var(--mu);padding:30px 0;text-align:center}.msg.nsc{margin:18px auto;max-width:420px;padding:18px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--am) 10%,var(--bg2))}.nsc b{display:block;color:var(--tx);font-size:16px;margin-bottom:6px}.nsc span{display:block;font-size:14px;line-height:1.45}
 .gg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
 .gg button{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 8px;font-weight:600}
 .gg button.on{background:var(--am);border-color:var(--am);color:var(--amtx)}
@@ -263,7 +263,7 @@ var GMAP={'History & War':['History','War']};
 var L={
 en:{all:'All',movies:'English',series:'Series',swa:'Swahili',kids:'Kids',ph:'Search Title Or Cast',genre:'Genre',sort:'Sort',
  s_new:'Newest',s_score:'Highest Score',s_az:'A to Z',add:'+ Add',added:'✓ Added',req:'+ Request',share:'➤ Share',trailer:'▶ Watch Trailer',
- view:'View Requests',wa:'Request on WhatsApp',more:'Load more',show:'Show results',clear:'Clear',none:'Nothing Found. Try Another Search Or Filter.',
+ view:'View Requests',wa:'Request on WhatsApp',more:'Load more',show:'Show results',clear:'Clear',none:'Nothing Found. Try Another Search Or Filter.',nsH:'Sorry, We Don’t Have This Film Yet.',nsP:'We will try to add it within 24 hours. Please check again tomorrow.',
  err:'Could Not Load The Catalogue.',retry:'Try Again',score:'TMDB Score',cast:'Main Cast',story:'Story',seasons:'Seasons',season:'Season',allseas:'All Seasons',yt:'Open On YouTube',tna:'Trailer Not Available In Your Country',cerr:'Trailer could not load. Please try again.',tsr:'Search Trailer On YouTube',ytc:'✕ Close Trailer',eps:'Episodes',
  ep1:'Episode',remove:'Remove',emptyreq:'Your Request Is Empty. Tap “+ Add” On Any Title.',copied:'Link Copied',titles:'Titles',title1:'Title',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Your Request',close:'Close',tmdb:'Scores and film data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
@@ -271,7 +271,7 @@ en:{all:'All',movies:'English',series:'Series',swa:'Swahili',kids:'Kids',ph:'Sea
  nw:'New',nwc1:'1 New Film Since Your Last Visit',nwcn:'%n New Films Since Your Last Visit',nwon:'Showing New Films Only',nwall:'Show All'},
 sw:{top:'Juu',all:'Zote',movies:'English',series:'Series',swa:'Swahili',kids:'Watoto',ph:'Tafuta Jina Au Waigizaji',genre:'Genre',sort:'Panga',
  s_new:'Mpya Zaidi',s_score:'Alama Kubwa',s_az:'A hadi Z',add:'+ Ongeza',added:'✓ Imeongezwa',req:'+ Omba',share:'➤ Share',trailer:'▶ Tazama Trailer',
- view:'Angalia Maombi',wa:'Omba kwa WhatsApp',more:'Onyesha zaidi',show:'Onyesha matokeo',clear:'Futa',none:'Hakuna Kilichopatikana. Jaribu Utafutaji Mwingine.',
+ view:'Angalia Maombi',wa:'Omba kwa WhatsApp',more:'Onyesha zaidi',show:'Onyesha matokeo',clear:'Futa',none:'Hakuna Kilichopatikana. Jaribu Utafutaji Mwingine.',nsH:'Samahani, Hatuna Filamu Hii Kwa Sasa.',nsP:'Tutajitahidi kuiongeza ndani ya masaa 24. Tafadhali angalia tena kesho.',
  err:'Imeshindwa Kupakia Orodha.',retry:'Jaribu Tena',score:'Alama Ya TMDB',cast:'Waigizaji Wakuu',story:'Hadithi',seasons:'Seasons',season:'Season',allseas:'Seasons Zote',yt:'Fungua YouTube',tna:'Trailer Haipatikani Nchini Kwako',cerr:'Trailer imeshindwa kufunguka. Jaribu tena.',tsr:'Tafuta Trailer YouTube',ytc:'✕ Funga Trailer',eps:'Episodes',
  ep1:'Episode',remove:'Ondoa',emptyreq:'Ombi Lako Ni Tupu. Gusa “+ Ongeza” Kwenye Jina Lolote.',copied:'Link Imenakiliwa',titles:'Majina',title1:'Jina',
  mov:'Movies',mov1:'Movie',ser:'Series',yr:'Ombi Lako',close:'Funga',tmdb:'Alama na taarifa za filamu kutoka TMDB. Bidhaa hii inatumia TMDB API lakini haijaidhinishwa wala kuthibitishwa na TMDB.',
@@ -652,7 +652,9 @@ function render(reset){
   $('grid').appendChild(fr);shown=end;
   $('cnt').textContent=view.length.toLocaleString('en-US')+' '+t('titles');
   $('more').hidden=shown>=view.length;$('more').textContent=t('more');
-  $('msg').textContent=view.length||!all.length?'':t('none');
+  (function(m){m.textContent='';m.className='msg';if(view.length||!all.length)return;
+   if(String(f.q||'').trim().length>=2){m.className='msg nsc';var b=document.createElement('b');b.textContent=t('nsH');var p=document.createElement('span');p.textContent=t('nsP');m.appendChild(b);m.appendChild(p)}
+   else m.textContent=t('none')})($('msg'));
   updateReqUi();warm();
   if(reset){drawChip();if(posDone)schedSave()}schedPre();
 }
