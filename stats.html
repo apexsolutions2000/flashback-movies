@@ -260,13 +260,7 @@ function fbBox(o,kind,title,tapW,tapP,rows){
  o.appendChild(b)}
 function fbSv(o){
  if(!CAT)return;
- fbBox(o,'open','Titles Opened','Open','Opens',listFor('open'));
- fbBox(o,'add','Titles Requested','Add','Adds',listFor('add'));
- var n={open:0,watch:0,dl:0};
- D.events.forEach(function(x){if(x.site!=='flashback'||x.kind!=='free')return;var l=String(x.label||'');if(/open$/.test(l))n.open+=cnt(x);else if(/watch$/.test(l))n.watch+=cnt(x);else if(/(down|dl|save)/.test(l))n.dl+=cnt(x)});
- var b=el('div','box'),h=el('h3',null,'Free Film');b.appendChild(h);
- var sp=el('div','sp');[['Opened',n.open],['Watch',n.watch],['Download',n.dl]].forEach(function(c){var d=el('div');d.appendChild(el('small',null,c[0]));d.appendChild(el('b',null,f(c[1])));sp.appendChild(d)});b.appendChild(sp);
- b.appendChild(el('div','nb','Sprite Fright, the free sample film.'));o.appendChild(b)}
+ fbBox(o,'open','Titles Opened','Open','Opens',listFor('open'));}
 function loadCat(cb){if(CAT)return cb();fetch('catalog.json').then(function(r){return r.json()}).then(function(a){CAT=a;a.forEach(function(x){CATM[String(x.name).toLowerCase()]=x});cb()}).catch(function(){CAT=[];cb()})}
 function go(){var o=document.getElementById('o');
  fetch(SB+'/rest/v1/rpc/owner_stats2',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code,p_range:rng})})
